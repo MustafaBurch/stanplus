@@ -1,0 +1,82 @@
+<!-- User: profile -->
+<div class="page-header">
+  <div class="container">
+    <h1>My profile</h1>
+    <p>Update your personal information and password.</p>
+  </div>
+</div>
+
+<div class="container">
+  <div class="row g-4">
+    <!-- Summary -->
+    <div class="col-lg-4">
+      <div class="card shadow-soft p-4 text-center h-100">
+        <div class="feature-icon mx-auto"><i class="bi bi-person"></i></div>
+        <h2 class="h5 mb-0">Amra Hodžić</h2>
+        <p class="small text-muted">amra.hodzic@example.com</p>
+        <div class="d-flex justify-content-center gap-2 mb-3">
+          <span class="badge text-bg-light border">User</span>
+          <span class="badge text-bg-light border">Member since 03.2026</span>
+        </div>
+        <div class="d-grid gap-2">
+          <a href="#favorites" class="btn btn-outline-primary btn-sm"><i class="bi bi-heart me-1"></i>3 favorites</a>
+          <a href="#inquiries" class="btn btn-outline-primary btn-sm"><i class="bi bi-envelope me-1"></i>3 inquiries</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-lg-8">
+      <!-- Personal data -->
+      <div class="card shadow-soft p-4 mb-4">
+        <h2 class="h5 section-title mb-3">Personal information</h2>
+        <form onsubmit="return false">
+          <div class="row g-3">
+            <div class="col-sm-6">
+              <label for="profFirstName" class="form-label small fw-semibold">First name</label>
+              <input type="text" id="profFirstName" class="form-control" value="Amra">
+            </div>
+            <div class="col-sm-6">
+              <label for="profLastName" class="form-label small fw-semibold">Last name</label>
+              <input type="text" id="profLastName" class="form-control" value="Hodžić">
+            </div>
+            <div class="col-sm-6">
+              <label for="profEmail" class="form-label small fw-semibold">Email</label>
+              <input type="email" id="profEmail" class="form-control" value="amra.hodzic@example.com">
+            </div>
+            <div class="col-sm-6">
+              <label for="profPhone" class="form-label small fw-semibold">Phone</label>
+              <input type="tel" id="profPhone" class="form-control" value="+387 61 234 567">
+            </div>
+            <div class="col-12">
+              <button type="submit" class="btn btn-primary">Save changes</button>
+            </div>
+          </div>
+        </form>
+      </div>
+
+      <!-- Password -->
+      <div class="card shadow-soft p-4">
+        <h2 class="h5 section-title mb-3">Change password</h2>
+        <form onsubmit="return false">
+          <div class="row g-3">
+            <div class="col-12">
+              <label for="profOldPassword" class="form-label small fw-semibold">Current password</label>
+              <input type="password" id="profOldPassword" class="form-control">
+            </div>
+            <div class="col-sm-6">
+              <label for="profNewPassword" class="form-label small fw-semibold">New password</label>
+              <input type="password" id="profNewPassword" class="form-control" minlength="8">
+            </div>
+            <div class="col-sm-6">
+              <label for="profNewPassword2" class="form-label small fw-semibold">Repeat new password</label>
+              <input type="password" id="profNewPassword2" class="form-control" minlength="8">
+            </div>
+            <div class="col-12">
+              <button type="submit" class="btn btn-outline-primary">Change password</button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>

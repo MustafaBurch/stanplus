@@ -1,0 +1,78 @@
+<!-- Admin: manage users -->
+<div class="page-header">
+  <div class="container">
+    <h1>Users</h1>
+    <p>Registered customers and StanPlus staff accounts.</p>
+  </div>
+</div>
+
+<div class="container">
+  <div class="d-flex flex-wrap gap-2 mb-3">
+    <input type="search" class="form-control w-auto flex-grow-1 flex-sm-grow-0" placeholder="Search users..." aria-label="Search users">
+    <select class="form-select w-auto" aria-label="Filter by role">
+      <option value="">All roles</option>
+      <option value="admin">Admin</option>
+      <option value="user">User</option>
+    </select>
+  </div>
+
+  <div class="card shadow-soft">
+    <div class="table-responsive">
+      <table class="table table-hover mb-0">
+        <thead>
+          <tr><th>#</th><th>Name</th><th>Email</th><th>Phone</th><th>Role</th><th>Registered</th><th class="text-end">Actions</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>1</td><td class="text-nowrap">Emir Kovačević</td><td>emir.kovacevic@stanplus.ba</td><td class="text-nowrap">+387 33 123 450</td>
+            <td><span class="badge bg-navy">Admin</span></td><td>01.01.2026</td>
+            <td class="text-end text-nowrap">
+              <button type="button" class="btn btn-sm btn-outline-primary" title="Edit"><i class="bi bi-pencil"></i></button>
+              <button type="button" class="btn btn-sm btn-outline-danger" title="Delete"><i class="bi bi-trash"></i></button>
+            </td>
+          </tr>
+          <tr>
+            <td>2</td><td class="text-nowrap">Selma Omerović</td><td>selma.omerovic@stanplus.ba</td><td class="text-nowrap">+387 33 123 451</td>
+            <td><span class="badge bg-navy">Admin</span></td><td>01.01.2026</td>
+            <td class="text-end text-nowrap">
+              <button type="button" class="btn btn-sm btn-outline-primary" title="Edit"><i class="bi bi-pencil"></i></button>
+              <button type="button" class="btn btn-sm btn-outline-danger" title="Delete"><i class="bi bi-trash"></i></button>
+            </td>
+          </tr>
+          <tr>
+            <td>3</td><td class="text-nowrap">Amra Hodžić</td><td>amra.hodzic@example.com</td><td class="text-nowrap">+387 61 234 567</td>
+            <td><span class="badge text-bg-light border">User</span></td><td>12.03.2026</td>
+            <td class="text-end text-nowrap">
+              <button type="button" class="btn btn-sm btn-outline-primary" title="Edit"><i class="bi bi-pencil"></i></button>
+              <button type="button" class="btn btn-sm btn-outline-danger" title="Delete"><i class="bi bi-trash"></i></button>
+            </td>
+          </tr>
+          <tr>
+            <td>4</td><td class="text-nowrap">Kenan Begić</td><td>kenan.begic@example.com</td><td class="text-nowrap">+387 62 345 678</td>
+            <td><span class="badge text-bg-light border">User</span></td><td>20.05.2026</td>
+            <td class="text-end text-nowrap">
+              <button type="button" class="btn btn-sm btn-outline-primary" title="Edit"><i class="bi bi-pencil"></i></button>
+              <button type="button" class="btn btn-sm btn-outline-danger" title="Delete"><i class="bi bi-trash"></i></button>
+            </td>
+          </tr>
+          <tr>
+            <td>5</td><td class="text-nowrap">Lejla Mehmedović</td><td>lejla.mehmedovic@example.com</td><td class="text-nowrap">+387 63 456 789</td>
+            <td><span class="badge text-bg-light border">User</span></td><td>02.07.2026</td>
+            <td class="text-end text-nowrap">
+              <button type="button" class="btn btn-sm btn-outline-primary" title="Edit"><i class="bi bi-pencil"></i></button>
+              <button type="button" class="btn btn-sm btn-outline-danger" title="Delete"><i class="bi bi-trash"></i></button>
+            </td>
+          </tr>
+          <tr>
+            <td>6</td><td class="text-nowrap">Dino Marić</td><td>dino.maric@example.com</td><td class="text-nowrap">+387 65 567 890</td>
+            <td><span class="badge text-bg-light border">User</span></td><td>15.09.2026</td>
+            <td class="text-end text-nowrap">
+              <button type="button" class="btn btn-sm btn-outline-primary" title="Edit"><i class="bi bi-pencil"></i></button>
+              <button type="button" class="btn btn-sm btn-outline-danger" title="Delete"><i class="bi bi-trash"></i></button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

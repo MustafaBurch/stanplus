@@ -2,7 +2,7 @@
 
 ## Project
 
-StanPlus is a single-page web application for selling apartments in Bosnia and Herzegovina. It is a university project (IT 2001 – Web Programming, IBU). The author must be able to explain every line of code at the defense, so prefer simple, readable code over clever code.
+StanPlus is the single-page website of StanPlus d.o.o., one real estate company that builds and sells its own apartments in Bosnia and Herzegovina (Sarajevo, Mostar, Tuzla, Banja Luka, Zenica). It is not a marketplace or agency: visitors browse the company's apartments and send inquiries to the company; company staff (admin role) manage apartments, cities, users and inquiries. Prices are in KM. It is a university project (IT 2001 – Web Programming, IBU). The author must be able to explain every line of code at the defense, so prefer simple, readable code over clever code.
 
 ## Technology stack
 

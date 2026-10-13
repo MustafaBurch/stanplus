@@ -1,6 +1,6 @@
-# StanPlus – apartment sales platform
+# StanPlus – company website for apartment sales
 
-StanPlus is a single-page web application for listing and selling apartments in Bosnia and Herzegovina. Visitors browse and filter apartments by city, price, size and number of rooms, open a detail page with the apartment's location on a map, save favorites and send inquiries to the agency. Administrators manage listings, cities, users and incoming inquiries.
+StanPlus is the website of **StanPlus d.o.o.**, a real estate company that builds and sells its own apartments in Bosnia and Herzegovina (Sarajevo, Mostar, Tuzla, Banja Luka and Zenica). It is a single-page web application: visitors browse the company's apartments, filter them by city, price, number of rooms and status, open a detail page with the apartment's location on a map, save favorites and send inquiries directly to the company. Company staff (admins) manage the apartments, cities, users and incoming inquiries. There are no agents or third-party listings – every apartment on the site belongs to StanPlus d.o.o. Prices are in KM (BAM).
 
 Project for IT 2001 – Web Programming, International Burch University.
 
@@ -20,9 +20,9 @@ Project for IT 2001 – Web Programming, International Burch University.
 |---|---|
 | `users` | Registered accounts with a role (`admin` or `user`) |
 | `cities` | Cities where apartments are located |
-| `apartments` | Apartment listings (price, area, rooms, floor, address, status, coordinates) |
+| `apartments` | Apartments the company sells (price, area, rooms, floor, address, status, coordinates) |
 | `apartment_images` | Images belonging to an apartment |
-| `inquiries` | Messages that users send about a specific apartment |
+| `inquiries` | Messages that users send to the company about a specific apartment |
 | `favorites` | Apartments a user has saved |
 
 Relationships:
@@ -39,8 +39,8 @@ The draft ERD is in [`docs/ERD.md`](docs/ERD.md).
 
 | Role | Can do |
 |---|---|
-| **admin** | Full CRUD on apartments, images, cities, users and inquiries; answers inquiries; sees the admin dashboard |
-| **user** | Browses and filters apartments, saves favorites, sends inquiries and sees their status, edits own profile |
+| **admin** (company staff) | Full CRUD on apartments, images, cities, users and inquiries; answers inquiries; sees the admin dashboard |
+| **user** (customer) | Browses and filters apartments, saves favorites, sends inquiries and sees their status, edits own profile |
 
 Test accounts will be added in Milestone 4/5.
 
