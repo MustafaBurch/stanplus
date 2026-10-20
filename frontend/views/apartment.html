@@ -1,0 +1,133 @@
+<!-- Apartment details (sample apartment until the backend is connected) -->
+<div class="container pt-4">
+  <nav aria-label="breadcrumb">
+    <ol class="breadcrumb small">
+      <li class="breadcrumb-item"><a href="#home">Home</a></li>
+      <li class="breadcrumb-item"><a href="#apartments">Apartments</a></li>
+      <li class="breadcrumb-item active" aria-current="page">2-room apartment, Grbavica</li>
+    </ol>
+  </nav>
+
+  <!-- Title and price -->
+  <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+    <div>
+      <span class="badge badge-available mb-2">Available</span>
+      <h1 class="h2 fw-bold text-navy mb-1">2-room apartment, Grbavica</h1>
+      <p class="text-muted mb-0"><i class="bi bi-geo-alt"></i> Zagrebačka 12, 71000 Sarajevo</p>
+    </div>
+    <div class="text-sm-end">
+      <div class="price-big">189.000 KM</div>
+      <div class="text-muted small">3.048 KM/m²</div>
+    </div>
+  </div>
+
+  <div class="row g-4">
+    <!-- Left column: gallery, description, specs, map -->
+    <div class="col-lg-8">
+      <!-- Gallery -->
+      <div id="apartmentGallery" class="carousel slide rounded-3 overflow-hidden mb-2">
+        <div class="carousel-inner">
+          <div class="carousel-item active">
+            <div class="img-placeholder wide"><i class="bi bi-house-door"></i></div>
+          </div>
+          <div class="carousel-item">
+            <div class="img-placeholder wide ph-2"><i class="bi bi-lamp"></i></div>
+          </div>
+          <div class="carousel-item">
+            <div class="img-placeholder wide ph-3"><i class="bi bi-cup-hot"></i></div>
+          </div>
+          <div class="carousel-item">
+            <div class="img-placeholder wide ph-4"><i class="bi bi-tree"></i></div>
+          </div>
+        </div>
+        <button class="carousel-control-prev" type="button" data-bs-target="#apartmentGallery" data-bs-slide="prev">
+          <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+          <span class="visually-hidden">Previous</span>
+        </button>
+        <button class="carousel-control-next" type="button" data-bs-target="#apartmentGallery" data-bs-slide="next">
+          <span class="carousel-control-next-icon" aria-hidden="true"></span>
+          <span class="visually-hidden">Next</span>
+        </button>
+      </div>
+      <!-- Thumbnails: clicking one jumps to that slide -->
+      <div class="row g-2 gallery-thumbs mb-4">
+        <div class="col-3"><div class="img-placeholder" data-bs-target="#apartmentGallery" data-bs-slide-to="0"><i class="bi bi-house-door"></i></div></div>
+        <div class="col-3"><div class="img-placeholder ph-2" data-bs-target="#apartmentGallery" data-bs-slide-to="1"><i class="bi bi-lamp"></i></div></div>
+        <div class="col-3"><div class="img-placeholder ph-3" data-bs-target="#apartmentGallery" data-bs-slide-to="2"><i class="bi bi-cup-hot"></i></div></div>
+        <div class="col-3"><div class="img-placeholder ph-4" data-bs-target="#apartmentGallery" data-bs-slide-to="3"><i class="bi bi-tree"></i></div></div>
+      </div>
+
+      <!-- Description -->
+      <div class="card shadow-soft p-4 mb-4">
+        <h2 class="h5 section-title mb-3">Description</h2>
+        <p>Bright two-room apartment on the 3rd floor of our new residential building in Grbavica, completed in 2021.
+          The apartment has a spacious living room with a kitchen and dining area, one bedroom, a bathroom and a
+          balcony facing south.</p>
+        <p class="mb-0">The building has an elevator, video intercom and an underground garage. Schools, shops,
+          the tram line and the Miljacka river promenade are within a five-minute walk.</p>
+      </div>
+
+      <!-- Specifications -->
+      <div class="card shadow-soft p-4 mb-4">
+        <h2 class="h5 section-title mb-3">Specifications</h2>
+        <div class="table-responsive">
+          <table class="table mb-0">
+            <tbody>
+              <tr><th class="text-muted fw-normal">City</th><td>Sarajevo</td><th class="text-muted fw-normal">Area</th><td>62 m²</td></tr>
+              <tr><th class="text-muted fw-normal">Rooms</th><td>2</td><th class="text-muted fw-normal">Floor</th><td>3</td></tr>
+              <tr><th class="text-muted fw-normal">Year built</th><td>2021</td><th class="text-muted fw-normal">Status</th><td><span class="badge badge-available">Available</span></td></tr>
+              <tr><th class="text-muted fw-normal">Heating</th><td>Central</td><th class="text-muted fw-normal">Parking</th><td>Garage space</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Location: the map will be added here (Nominatim + Leaflet) -->
+      <div class="card shadow-soft p-4">
+        <h2 class="h5 section-title mb-3">Location</h2>
+        <div id="map" class="map-placeholder">
+          <i class="bi bi-map mb-2"></i>
+          <strong>Map coming soon</strong>
+          <span class="small">The location will be shown here using OpenStreetMap (Nominatim + Leaflet).</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right column: actions and inquiry form -->
+    <div class="col-lg-4">
+      <div class="card shadow-soft p-4 mb-4">
+        <button type="button" class="btn btn-outline-primary w-100 mb-3"><i class="bi bi-heart me-2"></i>Save to favorites</button>
+        <div class="d-flex align-items-center gap-3">
+          <div class="feature-icon feature-icon-sm mb-0"><i class="bi bi-person-badge"></i></div>
+          <div>
+            <div class="fw-semibold">StanPlus sales team</div>
+            <div class="small text-muted"><i class="bi bi-telephone"></i> +387 33 123 456</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card shadow-soft p-4">
+        <h2 class="h5 section-title mb-3">Send an inquiry</h2>
+        <form onsubmit="return false">
+          <div class="mb-3">
+            <label for="inqName" class="form-label small fw-semibold">Full name</label>
+            <input type="text" id="inqName" class="form-control" placeholder="Amra Hodžić" required>
+          </div>
+          <div class="mb-3">
+            <label for="inqEmail" class="form-label small fw-semibold">Email</label>
+            <input type="email" id="inqEmail" class="form-control" placeholder="amra@example.com" required>
+          </div>
+          <div class="mb-3">
+            <label for="inqPhone" class="form-label small fw-semibold">Phone <span class="text-muted fw-normal">(optional)</span></label>
+            <input type="tel" id="inqPhone" class="form-control" placeholder="+387 61 234 567">
+          </div>
+          <div class="mb-3">
+            <label for="inqMessage" class="form-label small fw-semibold">Message</label>
+            <textarea id="inqMessage" class="form-control" rows="4" required>Hello, I am interested in this apartment. Is it possible to schedule a viewing?</textarea>
+          </div>
+          <button type="submit" class="btn btn-gold w-100"><i class="bi bi-send me-2"></i>Send inquiry</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>

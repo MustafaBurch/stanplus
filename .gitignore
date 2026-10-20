@@ -1,0 +1,18 @@
+# Secrets - real configuration is never committed (config.example.php is)
+backend/config/config.php
+.env
+
+# Logs - keep the folder, ignore the content
+backend/logs/*
+!backend/logs/.gitkeep
+
+# Dependencies
+vendor/
+backend/vendor/
+node_modules/
+
+# OS / editor files
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

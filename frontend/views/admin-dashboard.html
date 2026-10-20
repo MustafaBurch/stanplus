@@ -1,0 +1,94 @@
+<!-- Admin: dashboard -->
+<div class="page-header">
+  <div class="container">
+    <h1>Dashboard</h1>
+    <p>Overview of StanPlus apartments, inquiries and users.</p>
+  </div>
+</div>
+
+<div class="container">
+  <!-- Statistics -->
+  <div class="row g-3 mb-4">
+    <div class="col-6 col-lg-3">
+      <div class="card stat-card p-3 h-100">
+        <div class="d-flex justify-content-between">
+          <div><div class="small text-muted">Apartments</div><div class="stat-value">8</div></div>
+          <i class="bi bi-house-door stat-icon"></i>
+        </div>
+      </div>
+    </div>
+    <div class="col-6 col-lg-3">
+      <div class="card stat-card p-3 h-100">
+        <div class="d-flex justify-content-between">
+          <div><div class="small text-muted">Available / sold</div><div class="stat-value">5 / 1</div></div>
+          <i class="bi bi-tags stat-icon"></i>
+        </div>
+      </div>
+    </div>
+    <div class="col-6 col-lg-3">
+      <div class="card stat-card p-3 h-100">
+        <div class="d-flex justify-content-between">
+          <div><div class="small text-muted">New inquiries</div><div class="stat-value">2</div></div>
+          <i class="bi bi-envelope stat-icon"></i>
+        </div>
+      </div>
+    </div>
+    <div class="col-6 col-lg-3">
+      <div class="card stat-card p-3 h-100">
+        <div class="d-flex justify-content-between">
+          <div><div class="small text-muted">Users</div><div class="stat-value">6</div></div>
+          <i class="bi bi-people stat-icon"></i>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-4">
+    <!-- Latest inquiries -->
+    <div class="col-lg-8">
+      <div class="card shadow-soft h-100">
+        <div class="card-header bg-white d-flex justify-content-between align-items-center">
+          <h2 class="h6 fw-bold text-navy mb-0">Latest inquiries</h2>
+          <a href="#admin-inquiries" class="small">View all</a>
+        </div>
+        <div class="table-responsive">
+          <table class="table table-hover mb-0">
+            <thead>
+              <tr><th>User</th><th>Apartment</th><th>Date</th><th>Status</th></tr>
+            </thead>
+            <tbody>
+              <tr><td class="text-nowrap">Amra Hodžić</td><td class="text-nowrap">2-room apartment, Grbavica</td><td>10.10.2026</td><td><span class="badge badge-new">New</span></td></tr>
+              <tr><td class="text-nowrap">Dino Marić</td><td class="text-nowrap">3-room apartment, Marijin Dvor</td><td>08.10.2026</td><td><span class="badge badge-new">New</span></td></tr>
+              <tr><td class="text-nowrap">Amra Hodžić</td><td class="text-nowrap">3-room apartment with river view</td><td>02.10.2026</td><td><span class="badge badge-answered">Answered</span></td></tr>
+              <tr><td class="text-nowrap">Kenan Begić</td><td class="text-nowrap">4-room family apartment</td><td>28.09.2026</td><td><span class="badge badge-answered">Answered</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Apartments per city -->
+    <div class="col-lg-4">
+      <div class="card shadow-soft h-100">
+        <div class="card-header bg-white">
+          <h2 class="h6 fw-bold text-navy mb-0">Apartments per city</h2>
+        </div>
+        <ul class="list-group list-group-flush">
+          <li class="list-group-item d-flex justify-content-between">Sarajevo <span class="badge bg-navy rounded-pill">4</span></li>
+          <li class="list-group-item d-flex justify-content-between">Mostar <span class="badge bg-navy rounded-pill">1</span></li>
+          <li class="list-group-item d-flex justify-content-between">Tuzla <span class="badge bg-navy rounded-pill">1</span></li>
+          <li class="list-group-item d-flex justify-content-between">Banja Luka <span class="badge bg-navy rounded-pill">1</span></li>
+          <li class="list-group-item d-flex justify-content-between">Zenica <span class="badge bg-navy rounded-pill">1</span></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- Quick links -->
+  <div class="d-flex flex-wrap gap-2 mt-4">
+    <a href="#admin-apartments" class="btn btn-primary"><i class="bi bi-plus-lg me-1"></i>Manage apartments</a>
+    <a href="#admin-cities" class="btn btn-outline-primary">Cities</a>
+    <a href="#admin-users" class="btn btn-outline-primary">Users</a>
+    <a href="#admin-inquiries" class="btn btn-outline-primary">Inquiries</a>
+  </div>
+</div>
