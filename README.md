@@ -4,7 +4,7 @@ StanPlus is the website of **StanPlus d.o.o.**, a real estate company that build
 
 Project for IT 2001 – Web Programming, International Burch University.
 
-> Status: **Milestone 1** – project structure, static SPA frontend, draft ERD.
+> Status: **Milestone 2** – MySQL database with sample data (`database/stanplus.sql`) and the DAO layer (`backend/dao/`). The frontend is still static (connected in Milestone 4).
 
 ## Technology stack
 
@@ -33,7 +33,7 @@ Relationships:
 - one **user** sends many **inquiries**; one **apartment** receives many **inquiries**
 - **users** and **apartments** are in a many-to-many relationship through **favorites**
 
-The draft ERD is in [`docs/ERD.md`](docs/ERD.md).
+The ERD, including the foreign keys and their delete rules, is in [`docs/ERD.md`](docs/ERD.md). The database itself (schema + sample data) is created by [`database/stanplus.sql`](database/stanplus.sql).
 
 ## Roles
 
@@ -42,7 +42,14 @@ The draft ERD is in [`docs/ERD.md`](docs/ERD.md).
 | **admin** (company staff) | Full CRUD on apartments, images, cities, users and inquiries; answers inquiries; sees the admin dashboard |
 | **user** (customer) | Browses and filters apartments, saves favorites, sends inquiries and sees their status, edits own profile |
 
-Test accounts will be added in Milestone 4/5.
+Test accounts (in the sample data; logging in works from Milestone 4):
+
+| Role | Email | Password |
+|---|---|---|
+| admin | `emir.kovacevic@stanplus.ba` | `Admin123!` |
+| user | `amra.hodzic@example.com` | `User123!` |
+
+All sample admins use `Admin123!` and all sample users use `User123!`.
 
 ## External API
 
@@ -53,7 +60,7 @@ Test accounts will be added in Milestone 4/5.
 ```
 backend/
   config/        config.example.php (real config.php is not committed)
-  dao/           data access objects (PDO)
+  dao/           BaseDao + one DAO per table (PDO), test_dao.php
   logs/          info.log, error.log (not committed)
   middleware/    auth, role check, request logging, error handling
   routes/        FlightPHP routes
@@ -64,12 +71,41 @@ frontend/
   js/            router and (later) services/views logic
   views/         HTML templates loaded by the router
   assets/img/    static images
+database/        stanplus.sql (schema + sample data)
 docs/            ERD, AI log
 ```
 
 ## Running locally
 
-The SPA loads views with `fetch`, so it must be served over HTTP (opening `index.html` directly from disk will not work):
+Requirements: PHP 8 with `pdo_mysql` and MySQL 8 / MariaDB 10.4+. [XAMPP](https://www.apachefriends.org) includes all of them. On macOS, XAMPP's `php` and `mysql` are in `/Applications/XAMPP/xamppfiles/bin/` (use the full path, or add that folder to your `PATH`).
+
+**1. Database.** Start MySQL (XAMPP control panel), then import the schema and sample data:
+
+- phpMyAdmin (http://localhost/phpmyadmin): *New* → database name `stanplus`, collation `utf8mb4_unicode_ci` → *Create* → *Import* → choose `database/stanplus.sql` → *Import*.
+- or the terminal, from the project root:
+
+  ```bash
+  mysql -u root -e "CREATE DATABASE stanplus CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci"
+  mysql -u root stanplus < database/stanplus.sql
+  ```
+
+Importing the file again resets the database to the sample data.
+
+**2. Configuration.** Copy the template and change the values if your MySQL user or password differ from XAMPP's defaults (`root`, empty password):
+
+```bash
+cp backend/config/config.example.php backend/config/config.php
+```
+
+**3. Check the DAO layer.** From the project root:
+
+```bash
+php backend/dao/test_dao.php
+```
+
+It tests CRUD and the delete rules for every DAO on its own test rows (the sample data stays the same) and ends with `All checks passed.`
+
+**4. Frontend.** The SPA loads views with `fetch`, so it must be served over HTTP (opening `index.html` directly from disk will not work):
 
 ```bash
 cd frontend
@@ -77,8 +113,6 @@ php -S localhost:8000
 ```
 
 Then open http://localhost:8000. Alternatively, put the project in XAMPP's `htdocs` folder.
-
-Database import and configuration steps will be added in Milestone 2.
 
 ## Links
 
