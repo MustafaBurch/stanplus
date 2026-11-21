@@ -44,6 +44,9 @@ check("backend/logs/error.log is not downloadable", request("GET", "/backend/log
 check("backend/config/config.php is not reachable", request("GET", "/backend/config/config.php")["status"] === 404);
 check("database/stanplus.sql is not downloadable", request("GET", "/database/stanplus.sql")["status"] === 404);
 check("the frontend is served at /frontend/", request("GET", "/frontend/")["status"] === 200);
+$r = request("PATCH", "/backend/cities/1");
+check("a known URL with a wrong method -> 405 as JSON",
+    $r["status"] === 405 && $r["body"] === ["error" => "This method is not allowed for this endpoint."]);
 
 echo "Swagger\n";
 $swagger = request("GET", "/backend/public/v1/docs/swagger.php");
@@ -188,6 +191,30 @@ check("DELETE /inquiries/{id} -> 200 Inquiry deleted.", request("DELETE", "/back
 check("Swagger documents all inquiry endpoints",
     documented($doc, "GET", "/inquiries") && documented($doc, "POST", "/inquiries") && documented($doc, "GET", "/inquiries/{id}")
     && documented($doc, "PUT", "/inquiries/{id}") && documented($doc, "DELETE", "/inquiries/{id}") && documented($doc, "PUT", "/inquiries/{id}/reply"));
+
+echo "Favorites\n";
+$r = request("GET", "/backend/favorites?user_id=3");
+check("GET /favorites?user_id=3 -> Amra's 3 saved apartments with their city",
+    $r["status"] === 200 && count($r["body"]) === 3 && isset($r["body"][0]["city_name"]));
+$r = request("POST", "/backend/favorites", ["user_id" => 3, "apartment_id" => 2]);
+check("POST /favorites -> 201", $r["status"] === 201);
+$id = $r["body"]["id"];
+check("POST /favorites again (same apartment) -> 400", request("POST", "/backend/favorites", ["user_id" => 3, "apartment_id" => 2])["status"] === 400);
+check("GET /favorites/{id} -> 200", request("GET", "/backend/favorites/$id")["status"] === 200);
+$r = request("PUT", "/backend/favorites/$id", ["apartment_id" => 4]);
+check("PUT /favorites/{id} -> 405: a favorite has nothing to edit",
+    $r["status"] === 405 && $r["body"] === ["error" => "This method is not allowed for this endpoint."]);
+check("DELETE /favorites/{id} -> 200 Favorite deleted.", request("DELETE", "/backend/favorites/$id")["body"] === ["message" => "Favorite deleted."]);
+check("Swagger documents the favorite endpoints, and no PUT",
+    documented($doc, "GET", "/favorites") && documented($doc, "POST", "/favorites") && documented($doc, "GET", "/favorites/{id}")
+    && documented($doc, "DELETE", "/favorites/{id}") && !documented($doc, "PUT", "/favorites/{id}"));
+
+echo "Sample data\n";
+$counts = [];
+foreach (["users", "cities", "apartments", "inquiries", "favorites", "apartment-images"] as $list) {
+    $counts[] = count(request("GET", "/backend/$list")["body"] ?? []);
+}
+check("still 6 users, 5 cities, 8 apartments, 6 inquiries, 3 favorites, 16 images", $counts === [6, 5, 8, 6, 3, 16]);
 
 echo $failed === 0 ? "\nAll checks passed.\n" : "\n$failed check(s) failed.\n";
 exit($failed === 0 ? 0 : 1);

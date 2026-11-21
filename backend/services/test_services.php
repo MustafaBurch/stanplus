@@ -17,6 +17,7 @@ require_once __DIR__ . '/ApartmentService.php';
 require_once __DIR__ . '/NominatimService.php';
 require_once __DIR__ . '/ApartmentImageService.php';
 require_once __DIR__ . '/InquiryService.php';
+require_once __DIR__ . '/FavoriteService.php';
 
 // No test may call the real Nominatim: an address where nothing listens, and a fake (as in lecture 4)
 $offline = new NominatimService("http://127.0.0.1:9", 2);
@@ -195,9 +196,21 @@ check("get_all(3) has Amra's 4 inquiries", count($inquiries->get_all(3)) === 4);
 check("reply() to a missing inquiry -> 404", error_status(fn() => $inquiries->reply(999999, ["admin_reply" => "x"])) === 404);
 $inquiries->delete($inquiry["id"]);
 
-// (later tasks add their service sections above this line)
+echo "FavoriteService\n";
+$favorites = new FavoriteService();
+$favorite = $favorites->add(["user_id" => 3, "apartment_id" => 2]);
+check("add() saves a favorite", $favorite["id"] > 0);
+check("the same apartment twice is refused with a message, not a 500",
+    error_status(fn() => $favorites->add(["user_id" => 3, "apartment_id" => 1])) === 400);
+check("a missing apartment is refused", error_status(fn() => $favorites->add(["user_id" => 3, "apartment_id" => 999999])) === 400);
+check("get_all(3) returns Amra's 4 saved apartments", count($favorites->get_all(3)) === 4);
+$favorites->delete($favorite["id"]);
+check("delete() removes the favorite", count($favorites->get_all(3)) === 3);
+
 echo "Sample data\n";
-check("still 5 cities", count($cities->get_all()) === 5);
+check("still 6 users, 5 cities, 8 apartments, 16 images, 6 inquiries, 3 favorites",
+    [count((new UserDao())->get_all()), count((new CityDao())->get_all()), (new ApartmentDao())->count_all(),
+     (new ApartmentImageDao())->count_all(), (new InquiryDao())->count_all(), (new FavoriteDao())->count_all()] === [6, 5, 8, 16, 6, 3]);
 
 echo $failed === 0 ? "\nAll checks passed.\n" : "\n$failed check(s) failed.\n";
 exit($failed === 0 ? 0 : 1);

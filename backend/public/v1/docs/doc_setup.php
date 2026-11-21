@@ -119,6 +119,22 @@ class OpenApiSetup
     new OA\Property(property: 'status', type: 'string', enum: ['answered', 'closed'], default: 'answered'),
 ])]
 
+// ===== Favorites =====
+
+#[OA\Schema(schema: 'FavoriteInput', required: ['user_id', 'apartment_id'], properties: [
+    new OA\Property(property: 'user_id', type: 'integer', example: 3),
+    new OA\Property(property: 'apartment_id', type: 'integer', example: 2),
+])]
+#[OA\Schema(schema: 'Favorite', allOf: [new OA\Schema(ref: '#/components/schemas/FavoriteInput')], properties: [
+    new OA\Property(property: 'id', type: 'integer', example: 1),
+    new OA\Property(property: 'created_at', type: 'string', example: '2026-10-01 10:00:00'),
+])]
+#[OA\Schema(schema: 'FavoriteApartment', description: 'A saved apartment: "id" is the apartment id, "favorite_id" the favorite\'s own id.',
+    allOf: [new OA\Schema(ref: '#/components/schemas/Apartment')], properties: [
+    new OA\Property(property: 'favorite_id', type: 'integer', example: 1),
+    new OA\Property(property: 'saved_at', type: 'string', example: '2026-10-01 10:00:00'),
+])]
+
 // ===== Geocoding (external API) =====
 
 #[OA\Schema(schema: 'Location', properties: [
