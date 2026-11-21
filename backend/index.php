@@ -14,10 +14,12 @@ ini_set('error_log', __DIR__ . '/logs/error.log');
 require_once __DIR__ . '/services/CityService.php';
 require_once __DIR__ . '/services/UserService.php';
 require_once __DIR__ . '/services/ApartmentService.php';
+require_once __DIR__ . '/services/ApartmentImageService.php';
 
 Flight::register('city_service', 'CityService');
 Flight::register('user_service', 'UserService');
 Flight::register('apartment_service', 'ApartmentService');
+Flight::register('apartment_image_service', 'ApartmentImageService');
 
 // ===== Routes =====
 
@@ -25,6 +27,7 @@ require_once __DIR__ . '/routes/city_routes.php';
 require_once __DIR__ . '/routes/user_routes.php';
 require_once __DIR__ . '/routes/apartment_routes.php';
 require_once __DIR__ . '/routes/geocode_routes.php';
+require_once __DIR__ . '/routes/apartment_image_routes.php';
 
 // ===== Error handling: every exception becomes {"error": "..."} with the right status =====
 

@@ -85,6 +85,18 @@ class OpenApiSetup
     new OA\Property(property: 'primary_image', type: 'string', nullable: true, example: 'assets/img/apartment-1.jpg'),
 ])]
 
+// ===== Apartment images =====
+
+#[OA\Schema(schema: 'ApartmentImageInput', required: ['apartment_id', 'image_url'], properties: [
+    new OA\Property(property: 'apartment_id', type: 'integer', example: 1),
+    new OA\Property(property: 'image_url', type: 'string', maxLength: 255,
+        description: 'A web address or a frontend path ending in .jpg, .jpeg, .png or .webp', example: 'assets/img/apartment-1.jpg'),
+])]
+#[OA\Schema(schema: 'ApartmentImage', allOf: [new OA\Schema(ref: '#/components/schemas/ApartmentImageInput')], properties: [
+    new OA\Property(property: 'id', type: 'integer', example: 1),
+    new OA\Property(property: 'is_primary', type: 'integer', enum: [0, 1], description: '1 = the main image of the apartment', example: 1),
+])]
+
 // ===== Geocoding (external API) =====
 
 #[OA\Schema(schema: 'Location', properties: [

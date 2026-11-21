@@ -15,6 +15,7 @@ require_once __DIR__ . '/CityService.php';
 require_once __DIR__ . '/UserService.php';
 require_once __DIR__ . '/ApartmentService.php';
 require_once __DIR__ . '/NominatimService.php';
+require_once __DIR__ . '/ApartmentImageService.php';
 
 // No test may call the real Nominatim: an address where nothing listens, and a fake (as in lecture 4)
 $offline = new NominatimService("http://127.0.0.1:9", 2);
@@ -150,6 +151,27 @@ check("find_location() returns the location", $with_map->find_location("Titova 1
 check("find_location() while Nominatim is down -> 503", error_status(fn() => $without_map->find_location("Titova 1", 1)) === 503);
 $with_map->delete($apartment["id"]);
 $with_map->delete($saved["id"]);
+
+echo "ApartmentImageService\n";
+// A test apartment made with the DAO directly (no geocoding needed here)
+$fixture = (new ApartmentDao())->add(["title" => "Image test", "price" => 1, "area_m2" => 1, "rooms" => 1, "address" => "X", "city_id" => 1]);
+$images = new ApartmentImageService();
+$first = $images->add(["apartment_id" => $fixture["id"], "image_url" => "assets/img/apartment-1.jpg", "is_primary" => 0]);
+$second = $images->add(["apartment_id" => $fixture["id"], "image_url" => "https://example.com/photo.webp"]);
+check("the first image becomes the main image", $first["is_primary"] === 1);
+check("the second image is not the main image", $second["is_primary"] === 0);
+foreach (["javascript:alert(1)", "photo.gif", ""] as $bad_url) {
+    check("refused image_url: '$bad_url'", error_status(fn() => $images->add(["apartment_id" => $fixture["id"], "image_url" => $bad_url])) === 400);
+}
+check("an image for a missing apartment is refused", error_status(fn() => $images->add(["apartment_id" => 999999, "image_url" => "a.jpg"])) === 400);
+check("set_primary() moves the main image",
+    $images->set_primary($second["id"])["is_primary"] === 1 && $images->get_by_id($first["id"])["is_primary"] === 0);
+check("update() changes only the URL",
+    $images->update($first["id"], ["image_url" => "b.png", "is_primary" => 1])["is_primary"] === 0);
+check("get_all(apartment_id) lists 2 images", count($images->get_all($fixture["id"])) === 2);
+check("get_all('abc') is refused", error_status(fn() => $images->get_all("abc")) === 400);
+check("set_primary() of a missing image -> 404", error_status(fn() => $images->set_primary(999999)) === 404);
+(new ApartmentDao())->delete($fixture["id"]);   // CASCADE removes the images
 
 // (later tasks add their service sections above this line)
 echo "Sample data\n";

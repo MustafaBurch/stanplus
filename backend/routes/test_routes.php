@@ -144,5 +144,30 @@ check("GET /geocode with a city that doesn't exist -> 400",
     request("GET", "/backend/geocode?address=Titova%201&city_id=999999")["status"] === 400);
 check("Swagger documents GET /geocode", documented($doc, "GET", "/geocode"));
 
+echo "Apartment images\n";
+$r = request("GET", "/backend/apartment-images?apartment_id=1");
+$listed = $r["status"] === 200 ? $r["body"] : [];
+$old_main = array_values(array_filter($listed, fn($image) => $image["is_primary"] === 1))[0]["id"] ?? null;
+check("GET /apartment-images?apartment_id=1 -> only apartment 1's images, one of them the main image",
+    array_unique(array_column($listed, "apartment_id")) === [1] && $old_main !== null);
+$r = request("POST", "/backend/apartment-images", ["apartment_id" => 1, "image_url" => "assets/img/route-test.jpg"]);
+check("POST /apartment-images -> 201, not the main image", $r["status"] === 201 && $r["body"]["is_primary"] === 0);
+$id = $r["body"]["id"];
+check("PUT /apartment-images/{id} -> 200 with the new URL",
+    request("PUT", "/backend/apartment-images/$id", ["image_url" => "assets/img/route-test-2.jpg"])["body"]["image_url"] === "assets/img/route-test-2.jpg");
+check("PUT /apartment-images/{id}/primary -> 200, now the main image",
+    request("PUT", "/backend/apartment-images/$id/primary")["body"]["is_primary"] === 1);
+check("PUT /apartment-images/{old main}/primary -> 200 (restores the sample data)",
+    request("PUT", "/backend/apartment-images/$old_main/primary")["body"]["is_primary"] === 1);
+check("PUT /apartment-images/999999/primary -> 404", request("PUT", "/backend/apartment-images/999999/primary")["status"] === 404);
+check("POST /apartment-images with a .gif -> 400",
+    request("POST", "/backend/apartment-images", ["apartment_id" => 1, "image_url" => "x.gif"])["status"] === 400);
+check("DELETE /apartment-images/{id} -> 200 Apartment image deleted.",
+    request("DELETE", "/backend/apartment-images/$id")["body"] === ["message" => "Apartment image deleted."]);
+check("Swagger documents all apartment image endpoints",
+    documented($doc, "GET", "/apartment-images") && documented($doc, "POST", "/apartment-images")
+    && documented($doc, "GET", "/apartment-images/{id}") && documented($doc, "PUT", "/apartment-images/{id}")
+    && documented($doc, "DELETE", "/apartment-images/{id}") && documented($doc, "PUT", "/apartment-images/{id}/primary"));
+
 echo $failed === 0 ? "\nAll checks passed.\n" : "\n$failed check(s) failed.\n";
 exit($failed === 0 ? 0 : 1);
