@@ -41,8 +41,11 @@ class CityService extends BaseService
             throw new ValidationException("A city with this name already exists.");
         }
 
-        if (isset($city["postal_code"]) && !preg_match('/^\d{5}$/', (string) $city["postal_code"])) {
-            throw new ValidationException("Field 'postal_code' must be exactly 5 digits.");
+        if (isset($city["postal_code"])) {
+            Validator::length($city["postal_code"], "postal_code", 5, 5);   // also refuses a list or an object
+            if (!preg_match('/^\d{5}$/', (string) $city["postal_code"])) {
+                throw new ValidationException("Field 'postal_code' must be exactly 5 digits.");
+            }
         }
         if (isset($city["region"])) {
             Validator::length($city["region"], "region", 1, 100);

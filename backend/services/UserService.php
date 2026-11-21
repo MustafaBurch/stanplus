@@ -17,7 +17,8 @@ class UserService extends BaseService
     public function update($id, $data)
     {
         $user = $this->get_by_id($id);
-        if ($user["role"] === "admin" && ($data["role"] ?? null) === "user" && $this->dao->count_by_role("admin") <= 1) {
+        $new_role = $this->clean($data, ["role"])["role"] ?? null;   // cleaned, so " user " counts as "user"
+        if ($user["role"] === "admin" && $new_role === "user" && $this->dao->count_by_role("admin") <= 1) {
             throw new ValidationException("The last admin can't be changed to a user.");
         }
         return parent::update($id, $data);

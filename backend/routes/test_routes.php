@@ -29,6 +29,7 @@ function request($method, $path, $body = null)
     curl_setopt_array($curl, [
         CURLOPT_CUSTOMREQUEST => $method, CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 15,
         CURLOPT_HTTPHEADER => ["Content-Type: application/json"],
+        CURLOPT_PATH_AS_IS => true,   // send "/../" as it is (curl would clean it up), like an attacker could
     ]);
     if ($body !== null) {
         curl_setopt($curl, CURLOPT_POSTFIELDS, is_string($body) ? $body : json_encode($body));
@@ -43,6 +44,12 @@ check("unknown endpoint -> 404 Endpoint not found.", $r["status"] === 404 && $r[
 check("backend/logs/error.log is not downloadable", request("GET", "/backend/logs/error.log")["status"] === 404);
 check("backend/config/config.php is not reachable", request("GET", "/backend/config/config.php")["status"] === 404);
 check("database/stanplus.sql is not downloadable", request("GET", "/database/stanplus.sql")["status"] === 404);
+check("'..' can't climb out of /frontend/ to the error log",
+    request("GET", "/frontend/../backend/logs/error.log")["status"] === 404);
+check("'..' can't climb out of /frontend/ to the SQL dump",
+    request("GET", "/frontend/../database/stanplus.sql")["status"] === 404);
+check("'..' can't climb out of /backend/public/ to the error log",
+    request("GET", "/backend/public/../logs/error.log")["status"] === 404);
 check("the frontend is served at /frontend/", request("GET", "/frontend/")["status"] === 200);
 $r = request("PATCH", "/backend/cities/1");
 check("a known URL with a wrong method -> 405 as JSON",
@@ -91,6 +98,8 @@ check("PUT /cities/{id} -> 200 with the change", request("PUT", "/backend/cities
 $r = request("POST", "/backend/cities", []);
 check("POST /cities without a name -> 400 with an error", $r["status"] === 400 && isset($r["body"]["error"]));
 check("POST /cities with broken JSON -> 400, not 500", request("POST", "/backend/cities", "{bad json")["status"] === 400);
+check("POST /cities with a list as postal_code -> 400, not 500",
+    request("POST", "/backend/cities", ["name" => "Probe City", "postal_code" => ["1"]])["status"] === 400);
 check("GET /cities/999999 -> 404", request("GET", "/backend/cities/999999")["status"] === 404);
 check("GET /cities/abc -> 404 (no route)", request("GET", "/backend/cities/abc")["body"] === ["error" => "Endpoint not found."]);
 check("DELETE /cities/1 (has apartments) -> 400", request("DELETE", "/backend/cities/1")["status"] === 400);

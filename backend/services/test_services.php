@@ -95,6 +95,9 @@ check("update() re-hashes a new password", password_verify("NewSecret1", (new Us
 $users->update(2, ["role" => "user"]);
 check("the last admin can't become a user", error_status(fn() => $users->update(1, ["role" => "user"])) === 400);
 check("the last admin can't be deleted", error_status(fn() => $users->delete(1)) === 400);
+check("the last admin can't become a user with spaces around the role either",
+    error_status(fn() => $users->update(1, ["role" => " user "])) === 400);
+$users->update(1, ["role" => "admin"]);   // (only needed if the check above failed)
 $users->update(2, ["role" => "admin"]);
 $users->delete($user["id"]);
 check("delete() removes the user", error_status(fn() => $users->get_by_id($user["id"])) === 404);

@@ -2,11 +2,17 @@
 // Router for PHP's built-in server; it does the job that .htaccess does under Apache.
 // Start it from the project root:  php -S localhost:8000 backend/server.php
 
-$path = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
+$path = rawurldecode(parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH));
 $file = __DIR__ . '/..' . $path;
 
 if ($path === '/') {                       // the site itself lives in /frontend/
     header('Location: /frontend/');
+    return true;
+}
+
+// ".." could climb out of an allowed folder (/frontend/../backend/logs/error.log)
+if (str_contains($path, '..')) {
+    http_response_code(404);
     return true;
 }
 
