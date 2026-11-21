@@ -14,6 +14,17 @@ ini_set('error_log', __DIR__ . '/../logs/error.log');
 require_once __DIR__ . '/CityService.php';
 require_once __DIR__ . '/UserService.php';
 require_once __DIR__ . '/ApartmentService.php';
+require_once __DIR__ . '/NominatimService.php';
+
+// No test may call the real Nominatim: an address where nothing listens, and a fake (as in lecture 4)
+$offline = new NominatimService("http://127.0.0.1:9", 2);
+class FakeNominatim extends NominatimService
+{
+    public function geocode($address, $city_name)
+    {
+        return ["latitude" => 43.85, "longitude" => 18.41, "display_name" => "$address, $city_name"];
+    }
+}
 
 $failed = 0;
 
@@ -86,7 +97,7 @@ $users->delete($user["id"]);
 check("delete() removes the user", error_status(fn() => $users->get_by_id($user["id"])) === 404);
 
 echo "ApartmentService\n";
-$apartments = new ApartmentService();
+$apartments = new ApartmentService(new ApartmentDao(), new CityDao(), $offline);
 // What an admin form sends: numbers as text, empty optional fields, and fields the client may not set
 $valid = ["title" => "Test apartment M3", "price" => "150000", "area_m2" => 55.5, "rooms" => "3", "floor" => "",
     "status" => "", "address" => "Test street 1", "city_id" => 1, "latitude" => 1, "longitude" => 1, "created_by" => 1];
@@ -115,6 +126,30 @@ check("get_featured() returns 3 by default", count($apartments->get_featured()) 
 check("get_featured(13) is refused", error_status(fn() => $apartments->get_featured(13)) === 400);
 $apartments->delete($apartment["id"]);
 check("delete() removes the apartment", error_status(fn() => $apartments->get_by_id($apartment["id"])) === 404);
+
+echo "NominatimService\n";
+$log = __DIR__ . "/../logs/error.log";
+$log_size = file_exists($log) ? filesize($log) : 0;
+check("Nominatim unreachable -> 503", error_status(fn() => $offline->geocode("Zagrebačka 12", "Sarajevo")) === 503);
+clearstatcache();
+check("the failure is written to error.log", file_exists($log) && filesize($log) > $log_size);
+
+$with_map = new ApartmentService(new ApartmentDao(), new CityDao(), new FakeNominatim());
+$apartment = $with_map->add($valid);   // $valid from the ApartmentService section
+check("add() saves the coordinates Nominatim found", $apartment["latitude"] === "43.8500000");
+$without_map = new ApartmentService(new ApartmentDao(), new CityDao(), $offline);
+check("a price change keeps the coordinates (no new lookup)",
+    $without_map->update($apartment["id"], ["price" => 160000])["latitude"] === "43.8500000");
+check("an address change while Nominatim is down clears the old coordinates, but saves",
+    $without_map->update($apartment["id"], ["address" => "Other street 2"])["latitude"] === null);
+$saved = $without_map->add($valid);
+check("add() while Nominatim is down still saves the apartment", $saved["id"] > 0 && $saved["latitude"] === null);
+check("find_location() needs an address", error_status(fn() => $with_map->find_location("", 1)) === 400);
+check("find_location() needs an existing city", error_status(fn() => $with_map->find_location("Titova 1", 999999)) === 400);
+check("find_location() returns the location", $with_map->find_location("Titova 1", 1)["display_name"] === "Titova 1, Sarajevo");
+check("find_location() while Nominatim is down -> 503", error_status(fn() => $without_map->find_location("Titova 1", 1)) === 503);
+$with_map->delete($apartment["id"]);
+$with_map->delete($saved["id"]);
 
 // (later tasks add their service sections above this line)
 echo "Sample data\n";

@@ -137,5 +137,12 @@ check("Swagger documents all apartment endpoints",
     documented($doc, "GET", "/apartments") && documented($doc, "POST", "/apartments") && documented($doc, "GET", "/apartments/featured")
     && documented($doc, "GET", "/apartments/{id}") && documented($doc, "PUT", "/apartments/{id}") && documented($doc, "DELETE", "/apartments/{id}"));
 
+// The live Nominatim answer is checked by hand (its policy allows one request per second)
+echo "Geocoding\n";
+check("GET /geocode without an address -> 400", request("GET", "/backend/geocode")["status"] === 400);
+check("GET /geocode with a city that doesn't exist -> 400",
+    request("GET", "/backend/geocode?address=Titova%201&city_id=999999")["status"] === 400);
+check("Swagger documents GET /geocode", documented($doc, "GET", "/geocode"));
+
 echo $failed === 0 ? "\nAll checks passed.\n" : "\n$failed check(s) failed.\n";
 exit($failed === 0 ? 0 : 1);

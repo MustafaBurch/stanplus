@@ -24,6 +24,7 @@ Flight::register('apartment_service', 'ApartmentService');
 require_once __DIR__ . '/routes/city_routes.php';
 require_once __DIR__ . '/routes/user_routes.php';
 require_once __DIR__ . '/routes/apartment_routes.php';
+require_once __DIR__ . '/routes/geocode_routes.php';
 
 // ===== Error handling: every exception becomes {"error": "..."} with the right status =====
 

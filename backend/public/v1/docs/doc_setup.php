@@ -85,6 +85,14 @@ class OpenApiSetup
     new OA\Property(property: 'primary_image', type: 'string', nullable: true, example: 'assets/img/apartment-1.jpg'),
 ])]
 
+// ===== Geocoding (external API) =====
+
+#[OA\Schema(schema: 'Location', properties: [
+    new OA\Property(property: 'latitude', type: 'number', example: 43.8532),
+    new OA\Property(property: 'longitude', type: 'number', example: 18.3985),
+    new OA\Property(property: 'display_name', type: 'string', example: 'Zagrebačka 12, Grbavica, Sarajevo, Bosnia and Herzegovina'),
+])]
+
 class OpenApiSchemas
 {
 }
