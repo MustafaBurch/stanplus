@@ -153,3 +153,13 @@
    **How I fixed it:** `index.php` maps Flight's `methodNotFound` to a JSON answer
    (405, `{"error": "This method is not allowed for this endpoint."}`), and the tests
    check it for favorites and for `PATCH /cities/1`.
+
+5. **What was wrong:** The AI's router for the built-in server (`backend/server.php`) only
+   checked that a path starts with `/frontend/` or `/backend/public/`. A path with `..`
+   passed that check, so `/frontend/../backend/logs/error.log` downloaded the error log and
+   `/frontend/../database/stanplus.sql` the SQL dump with the password hashes.
+   The test "error.log is not downloadable" passed, because curl removes `..` from a URL
+   before sending it.
+   **How I noticed:** In the final review, by sending such paths with `curl --path-as-is`.
+   **How I fixed it:** `server.php` now answers 404 for any path that contains `..`;
+   `test_routes.php` sends paths unchanged (`CURLOPT_PATH_AS_IS`) and checks three of them.
