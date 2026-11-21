@@ -1,0 +1,36 @@
+<?php
+// Front controller: every API request enters here (through server.php or .htaccess).
+
+require __DIR__ . '/vendor/autoload.php';
+require_once __DIR__ . '/utils/exceptions.php';
+
+// PHP errors go to the error log, never into a JSON answer
+ini_set('display_errors', '0');
+ini_set('log_errors', '1');
+ini_set('error_log', __DIR__ . '/logs/error.log');
+
+// ===== Services: one object per request, used in routes as Flight::<name>() =====
+
+// ===== Routes =====
+
+// ===== Error handling: every exception becomes {"error": "..."} with the right status =====
+
+Flight::map('error', function (Throwable $e) {
+    $status = $e instanceof HttpException ? $e->get_status() : 500;
+    // A 500 is our bug or a database problem: the client gets a generic message,
+    // the details (message, file, line) go only to the error log.
+    $message = $status === 500 ? 'Something went wrong on the server.' : $e->getMessage();
+    if ($status === 500) {
+        error_log($e);
+    }
+
+    Flight::response()->clearBody()->status($status)->header('Content-Type', 'application/json')
+        ->write(json_encode(['error' => $message]))->send();
+});
+
+// A URL that matches no route
+Flight::map('notFound', function () {
+    Flight::json(['error' => 'Endpoint not found.'], 404);
+});
+
+Flight::start();
