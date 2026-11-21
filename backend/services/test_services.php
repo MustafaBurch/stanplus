@@ -13,6 +13,7 @@ ini_set('error_log', __DIR__ . '/../logs/error.log');
 
 require_once __DIR__ . '/CityService.php';
 require_once __DIR__ . '/UserService.php';
+require_once __DIR__ . '/ApartmentService.php';
 
 $failed = 0;
 
@@ -83,6 +84,37 @@ check("the last admin can't be deleted", error_status(fn() => $users->delete(1))
 $users->update(2, ["role" => "admin"]);
 $users->delete($user["id"]);
 check("delete() removes the user", error_status(fn() => $users->get_by_id($user["id"])) === 404);
+
+echo "ApartmentService\n";
+$apartments = new ApartmentService();
+// What an admin form sends: numbers as text, empty optional fields, and fields the client may not set
+$valid = ["title" => "Test apartment M3", "price" => "150000", "area_m2" => 55.5, "rooms" => "3", "floor" => "",
+    "status" => "", "address" => "Test street 1", "city_id" => 1, "latitude" => 1, "longitude" => 1, "created_by" => 1];
+$apartment = $apartments->add($valid);
+check("add() accepts numbers sent as strings", $apartment["id"] > 0 && $apartment["rooms"] === 3);
+check("an empty floor is saved as NULL, not an error", $apartment["floor"] === null);
+check("the client can't set coordinates or created_by",
+    $apartment["latitude"] === null && $apartment["longitude"] === null && $apartment["created_by"] === null);
+check("an empty status becomes 'available'; the city name is included",
+    $apartment["status"] === "available" && $apartment["city_name"] === "Sarajevo");
+foreach ([["price" => 0], ["price" => "abc"], ["rooms" => "2.5"], ["rooms" => 21], ["floor" => -3],
+          ["year_built" => 1899], ["year_built" => (int) date("Y") + 6], ["status" => "rented"],
+          ["city_id" => 999999], ["title" => ""], ["address" => str_repeat("a", 256)]] as $bad) {
+    check("refused: " . mb_strimwidth(json_encode($bad), 0, 40, "..."), error_status(fn() => $apartments->add(array_merge($valid, $bad))) === 400);
+}
+check("update() changes the status", $apartments->update($apartment["id"], ["status" => "reserved"])["status"] === "reserved");
+check("update() with only an empty status changes nothing (no 500)",
+    $apartments->update($apartment["id"], ["status" => ""])["status"] === "reserved");
+check("search() with empty filters returns everything", count($apartments->search(["min_price" => "", "rooms" => ""])) === 9);
+check("search(): available in Sarajevo up to 200.000 -> apartment 1",
+    array_column($apartments->search(["city_id" => "1", "status" => "available", "max_price" => "200000"]), "id") === [1]);
+check("search() refuses a negative price", error_status(fn() => $apartments->search(["min_price" => "-5"])) === 400);
+check("search() refuses an unknown status", error_status(fn() => $apartments->search(["status" => "x"])) === 400);
+check("search() refuses an unknown sort", error_status(fn() => $apartments->search(["sort" => "DROP TABLE"])) === 400);
+check("get_featured() returns 3 by default", count($apartments->get_featured()) === 3);
+check("get_featured(13) is refused", error_status(fn() => $apartments->get_featured(13)) === 400);
+$apartments->delete($apartment["id"]);
+check("delete() removes the apartment", error_status(fn() => $apartments->get_by_id($apartment["id"])) === 404);
 
 // (later tasks add their service sections above this line)
 echo "Sample data\n";

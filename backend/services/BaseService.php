@@ -53,7 +53,12 @@ class BaseService
             throw new ValidationException("Nothing to update.");
         }
         $this->validate(array_merge($existing, $data), $id);
-        $this->dao->update($this->before_save($data, $existing), $id);
+
+        // before_save() may remove fields (e.g. an empty status); then nothing changes
+        $changes = $this->before_save($data, $existing);
+        if (!empty($changes)) {
+            $this->dao->update($changes, $id);
+        }
         return $this->get_by_id($id);
     }
 

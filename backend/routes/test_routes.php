@@ -115,5 +115,27 @@ check("Swagger documents all user endpoints",
     documented($doc, "GET", "/users") && documented($doc, "POST", "/users") && documented($doc, "GET", "/users/{id}")
     && documented($doc, "PUT", "/users/{id}") && documented($doc, "DELETE", "/users/{id}"));
 
+echo "Apartments\n";
+$r = request("GET", "/backend/apartments?city_id=1&status=available&max_price=200000");
+check("GET /apartments with filters -> only apartment 1", $r["status"] === 200 && array_column($r["body"], "id") === [1]);
+$r = request("GET", "/backend/apartments?min_price=&rooms=");
+check("GET /apartments with empty filters -> all 8", $r["status"] === 200 && count($r["body"]) === 8);
+check("GET /apartments?status=x -> 400", request("GET", "/backend/apartments?status=x")["status"] === 400);
+check("GET /apartments/featured -> 3 apartments", count(request("GET", "/backend/apartments/featured")["body"]) === 3);
+check("GET /apartments/1 -> 200 with the city name", request("GET", "/backend/apartments/1")["body"]["city_name"] === "Sarajevo");
+$new_apartment = ["title" => "Route test apartment", "price" => 99000, "area_m2" => 40, "rooms" => 1, "address" => "Titova 1", "city_id" => 1];
+$r = request("POST", "/backend/apartments", $new_apartment);
+check("POST /apartments -> 201", $r["status"] === 201 && $r["body"]["title"] === "Route test apartment");
+$id = $r["body"]["id"];
+check("POST /apartments with price 0 -> 400",
+    request("POST", "/backend/apartments", array_merge($new_apartment, ["price" => 0]))["status"] === 400);
+check("PUT /apartments/{id} -> 200 with the change", request("PUT", "/backend/apartments/$id", ["status" => "sold"])["body"]["status"] === "sold");
+check("GET /apartments/999999 -> 404", request("GET", "/backend/apartments/999999")["status"] === 404);
+check("DELETE /apartments/{id} -> 200 Apartment deleted.",
+    request("DELETE", "/backend/apartments/$id")["body"] === ["message" => "Apartment deleted."]);
+check("Swagger documents all apartment endpoints",
+    documented($doc, "GET", "/apartments") && documented($doc, "POST", "/apartments") && documented($doc, "GET", "/apartments/featured")
+    && documented($doc, "GET", "/apartments/{id}") && documented($doc, "PUT", "/apartments/{id}") && documented($doc, "DELETE", "/apartments/{id}"));
+
 echo $failed === 0 ? "\nAll checks passed.\n" : "\n$failed check(s) failed.\n";
 exit($failed === 0 ? 0 : 1);

@@ -60,6 +60,31 @@ class OpenApiSetup
     new OA\Property(property: 'created_at', type: 'string', example: '2026-03-12 18:20:00'),
 ])]
 
+// ===== Apartments =====
+
+#[OA\Schema(schema: 'ApartmentInput', required: ['title', 'price', 'area_m2', 'rooms', 'address', 'city_id'], properties: [
+    new OA\Property(property: 'title', type: 'string', maxLength: 150, example: '2-room apartment, Grbavica'),
+    new OA\Property(property: 'description', type: 'string', maxLength: 5000, nullable: true, example: 'Bright two-room apartment with a balcony.'),
+    new OA\Property(property: 'price', type: 'number', description: 'KM', minimum: 0.01, example: 189000),
+    new OA\Property(property: 'area_m2', type: 'number', minimum: 0.01, example: 62),
+    new OA\Property(property: 'rooms', type: 'integer', minimum: 1, maximum: 20, example: 2),
+    new OA\Property(property: 'floor', type: 'integer', minimum: -2, maximum: 100, nullable: true, example: 3),
+    new OA\Property(property: 'year_built', type: 'integer', minimum: 1900, nullable: true, example: 2021),
+    new OA\Property(property: 'address', type: 'string', maxLength: 255, description: 'Used to find the location on the map', example: 'Zagrebačka 12'),
+    new OA\Property(property: 'status', type: 'string', enum: ['available', 'reserved', 'sold'], default: 'available'),
+    new OA\Property(property: 'city_id', type: 'integer', example: 1),
+])]
+#[OA\Schema(schema: 'Apartment', description: 'Decimal values (price, area_m2, latitude, longitude) are returned as strings, e.g. "189000.00".',
+    allOf: [new OA\Schema(ref: '#/components/schemas/ApartmentInput')], properties: [
+    new OA\Property(property: 'id', type: 'integer', example: 1),
+    new OA\Property(property: 'latitude', type: 'string', nullable: true, description: 'Set by the server (Nominatim); null if the address was not found', example: '43.8532000'),
+    new OA\Property(property: 'longitude', type: 'string', nullable: true, example: '18.3985000'),
+    new OA\Property(property: 'created_by', type: 'integer', nullable: true, example: 1),
+    new OA\Property(property: 'created_at', type: 'string', example: '2026-02-10 10:00:00'),
+    new OA\Property(property: 'city_name', type: 'string', example: 'Sarajevo'),
+    new OA\Property(property: 'primary_image', type: 'string', nullable: true, example: 'assets/img/apartment-1.jpg'),
+])]
+
 class OpenApiSchemas
 {
 }
