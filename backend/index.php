@@ -11,7 +11,13 @@ ini_set('error_log', __DIR__ . '/logs/error.log');
 
 // ===== Services: one object per request, used in routes as Flight::<name>() =====
 
+require_once __DIR__ . '/services/CityService.php';
+
+Flight::register('city_service', 'CityService');
+
 // ===== Routes =====
+
+require_once __DIR__ . '/routes/city_routes.php';
 
 // ===== Error handling: every exception becomes {"error": "..."} with the right status =====
 

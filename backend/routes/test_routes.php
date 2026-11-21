@@ -45,5 +45,56 @@ check("backend/config/config.php is not reachable", request("GET", "/backend/con
 check("database/stanplus.sql is not downloadable", request("GET", "/database/stanplus.sql")["status"] === 404);
 check("the frontend is served at /frontend/", request("GET", "/frontend/")["status"] === 200);
 
+echo "Swagger\n";
+$swagger = request("GET", "/backend/public/v1/docs/swagger.php");
+$doc = $swagger["body"];
+
+// Is this method + path in the OpenAPI document? (OpenAPI writes ids as {id})
+function documented($doc, $method, $path)
+{
+    return isset($doc["paths"][$path][strtolower($method)]);
+}
+
+// Every "$ref" (e.g. "#/components/schemas/City") must point to a part that exists in the document
+function broken_refs($doc)
+{
+    preg_match_all('~"\$ref":"#/([^"]+)"~', json_encode($doc, JSON_UNESCAPED_SLASHES), $matches);
+    $broken = [];
+    foreach (array_unique($matches[1]) as $ref) {
+        $node = $doc;
+        foreach (explode("/", $ref) as $key) {
+            $node = $node[$key] ?? null;
+        }
+        if ($node === null) {
+            $broken[] = $ref;
+        }
+    }
+    return $broken;
+}
+
+check("swagger.php returns an OpenAPI document", $swagger["status"] === 200 && isset($doc["openapi"]));
+check("every \$ref in the document exists (no missing schema)", is_array($doc) && broken_refs($doc) === []);
+check("the server URL is computed from the request", ($doc["servers"][0]["url"] ?? null) === HOST . "/backend");
+check("the Swagger UI page is served", request("GET", "/backend/public/v1/docs/")["status"] === 200);
+
+echo "Cities\n";
+$r = request("GET", "/backend/cities");
+check("GET /cities -> 200 with apartment_count", $r["status"] === 200 && isset($r["body"][0]["apartment_count"]));
+$r = request("POST", "/backend/cities", ["name" => "Route Test City"]);
+check("POST /cities -> 201 with the new city", $r["status"] === 201 && $r["body"]["name"] === "Route Test City");
+$id = $r["body"]["id"];
+check("GET /cities/{id} -> 200", request("GET", "/backend/cities/$id")["status"] === 200);
+check("PUT /cities/{id} -> 200 with the change", request("PUT", "/backend/cities/$id", ["region" => "R"])["body"]["region"] === "R");
+$r = request("POST", "/backend/cities", []);
+check("POST /cities without a name -> 400 with an error", $r["status"] === 400 && isset($r["body"]["error"]));
+check("POST /cities with broken JSON -> 400, not 500", request("POST", "/backend/cities", "{bad json")["status"] === 400);
+check("GET /cities/999999 -> 404", request("GET", "/backend/cities/999999")["status"] === 404);
+check("GET /cities/abc -> 404 (no route)", request("GET", "/backend/cities/abc")["body"] === ["error" => "Endpoint not found."]);
+check("DELETE /cities/1 (has apartments) -> 400", request("DELETE", "/backend/cities/1")["status"] === 400);
+check("DELETE /cities/{id} -> 200 City deleted.", request("DELETE", "/backend/cities/$id")["body"] === ["message" => "City deleted."]);
+check("Swagger documents all city endpoints",
+    documented($doc, "GET", "/cities") && documented($doc, "POST", "/cities") && documented($doc, "GET", "/cities/{id}")
+    && documented($doc, "PUT", "/cities/{id}") && documented($doc, "DELETE", "/cities/{id}"));
+
 echo $failed === 0 ? "\nAll checks passed.\n" : "\n$failed check(s) failed.\n";
 exit($failed === 0 ? 0 : 1);
