@@ -169,5 +169,25 @@ check("Swagger documents all apartment image endpoints",
     && documented($doc, "GET", "/apartment-images/{id}") && documented($doc, "PUT", "/apartment-images/{id}")
     && documented($doc, "DELETE", "/apartment-images/{id}") && documented($doc, "PUT", "/apartment-images/{id}/primary"));
 
+echo "Inquiries\n";
+check("GET /inquiries -> all 6", count(request("GET", "/backend/inquiries")["body"] ?? []) === 6);
+check("GET /inquiries?user_id=3 -> Amra's 3", count(request("GET", "/backend/inquiries?user_id=3")["body"] ?? []) === 3);
+$r = request("POST", "/backend/inquiries", ["user_id" => 3, "apartment_id" => 2, "message" => "Is there a parking space?"]);
+check("POST /inquiries -> 201 with status new", $r["status"] === 201 && $r["body"]["status"] === "new");
+$id = $r["body"]["id"];
+check("PUT /inquiries/{id} -> 200 with the new message",
+    request("PUT", "/backend/inquiries/$id", ["message" => "Is there a garage space?"])["body"]["message"] === "Is there a garage space?");
+check("PUT /inquiries/{id}/reply -> 200 answered",
+    request("PUT", "/backend/inquiries/$id/reply", ["admin_reply" => "Yes, one per apartment."])["body"]["status"] === "answered");
+check("PUT /inquiries/{id} after the reply -> 400",
+    request("PUT", "/backend/inquiries/$id", ["message" => "One more question"])["status"] === 400);
+check("POST /inquiries about the sold apartment 7 -> 400",
+    request("POST", "/backend/inquiries", ["user_id" => 3, "apartment_id" => 7, "message" => "Is it still for sale?"])["status"] === 400);
+check("GET /inquiries/999999 -> 404", request("GET", "/backend/inquiries/999999")["status"] === 404);
+check("DELETE /inquiries/{id} -> 200 Inquiry deleted.", request("DELETE", "/backend/inquiries/$id")["body"] === ["message" => "Inquiry deleted."]);
+check("Swagger documents all inquiry endpoints",
+    documented($doc, "GET", "/inquiries") && documented($doc, "POST", "/inquiries") && documented($doc, "GET", "/inquiries/{id}")
+    && documented($doc, "PUT", "/inquiries/{id}") && documented($doc, "DELETE", "/inquiries/{id}") && documented($doc, "PUT", "/inquiries/{id}/reply"));
+
 echo $failed === 0 ? "\nAll checks passed.\n" : "\n$failed check(s) failed.\n";
 exit($failed === 0 ? 0 : 1);

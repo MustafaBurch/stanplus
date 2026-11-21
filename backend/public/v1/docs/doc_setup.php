@@ -97,6 +97,28 @@ class OpenApiSetup
     new OA\Property(property: 'is_primary', type: 'integer', enum: [0, 1], description: '1 = the main image of the apartment', example: 1),
 ])]
 
+// ===== Inquiries =====
+
+#[OA\Schema(schema: 'InquiryInput', required: ['user_id', 'apartment_id', 'message'], properties: [
+    new OA\Property(property: 'user_id', type: 'integer', example: 3),
+    new OA\Property(property: 'apartment_id', type: 'integer', example: 2),
+    new OA\Property(property: 'message', type: 'string', minLength: 10, maxLength: 2000, example: 'Is a parking space included in the price?'),
+])]
+#[OA\Schema(schema: 'Inquiry', allOf: [new OA\Schema(ref: '#/components/schemas/InquiryInput')], properties: [
+    new OA\Property(property: 'id', type: 'integer', example: 4),
+    new OA\Property(property: 'admin_reply', type: 'string', nullable: true, example: 'Yes, one parking space per apartment.'),
+    new OA\Property(property: 'status', type: 'string', enum: ['new', 'answered', 'closed'], example: 'answered'),
+    new OA\Property(property: 'created_at', type: 'string', example: '2026-10-05 17:40:00'),
+    new OA\Property(property: 'user_name', type: 'string', example: 'Amra Hodžić'),
+    new OA\Property(property: 'user_email', type: 'string', example: 'amra.hodzic@example.com'),
+    new OA\Property(property: 'apartment_title', type: 'string', example: '3-room apartment with river view'),
+    new OA\Property(property: 'city_name', type: 'string', example: 'Mostar'),
+])]
+#[OA\Schema(schema: 'InquiryReply', required: ['admin_reply'], properties: [
+    new OA\Property(property: 'admin_reply', type: 'string', maxLength: 2000, example: 'Yes, one parking space per apartment.'),
+    new OA\Property(property: 'status', type: 'string', enum: ['answered', 'closed'], default: 'answered'),
+])]
+
 // ===== Geocoding (external API) =====
 
 #[OA\Schema(schema: 'Location', properties: [

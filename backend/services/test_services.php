@@ -16,6 +16,7 @@ require_once __DIR__ . '/UserService.php';
 require_once __DIR__ . '/ApartmentService.php';
 require_once __DIR__ . '/NominatimService.php';
 require_once __DIR__ . '/ApartmentImageService.php';
+require_once __DIR__ . '/InquiryService.php';
 
 // No test may call the real Nominatim: an address where nothing listens, and a fake (as in lecture 4)
 $offline = new NominatimService("http://127.0.0.1:9", 2);
@@ -172,6 +173,27 @@ check("get_all(apartment_id) lists 2 images", count($images->get_all($fixture["i
 check("get_all('abc') is refused", error_status(fn() => $images->get_all("abc")) === 400);
 check("set_primary() of a missing image -> 404", error_status(fn() => $images->set_primary(999999)) === 404);
 (new ApartmentDao())->delete($fixture["id"]);   // CASCADE removes the images
+
+echo "InquiryService\n";
+// Sample data: user 3 is Amra Hodžić, apartment 7 is sold
+$inquiries = new InquiryService();
+$inquiry = $inquiries->add(["user_id" => 3, "apartment_id" => 1, "message" => "Is parking included?",
+    "status" => "closed", "admin_reply" => "x"]);
+check("a new inquiry is 'new' without a reply, whatever the client sends",
+    $inquiry["status"] === "new" && $inquiry["admin_reply"] === null && $inquiry["user_name"] === "Amra Hodžić");
+check("an inquiry about a sold apartment is refused",
+    error_status(fn() => $inquiries->add(["user_id" => 3, "apartment_id" => 7, "message" => "Is it still available?"])) === 400);
+check("a message under 10 characters is refused", error_status(fn() => $inquiries->add(["user_id" => 3, "apartment_id" => 1, "message" => "Hi"])) === 400);
+check("a missing user is refused", error_status(fn() => $inquiries->add(["user_id" => 999999, "apartment_id" => 1, "message" => "A real question"])) === 400);
+check("the message can be edited while new",
+    $inquiries->update($inquiry["id"], ["message" => "Is parking included in the price?"])["message"] === "Is parking included in the price?");
+check("a reply needs text", error_status(fn() => $inquiries->reply($inquiry["id"], ["admin_reply" => ""])) === 400);
+check("a reply can't set the status back to new", error_status(fn() => $inquiries->reply($inquiry["id"], ["admin_reply" => "Yes.", "status" => "new"])) === 400);
+check("reply() saves the answer as 'answered'", $inquiries->reply($inquiry["id"], ["admin_reply" => "Yes, it is."])["status"] === "answered");
+check("an answered inquiry can't be edited", error_status(fn() => $inquiries->update($inquiry["id"], ["message" => "Changed my question"])) === 400);
+check("get_all(3) has Amra's 4 inquiries", count($inquiries->get_all(3)) === 4);
+check("reply() to a missing inquiry -> 404", error_status(fn() => $inquiries->reply(999999, ["admin_reply" => "x"])) === 404);
+$inquiries->delete($inquiry["id"]);
 
 // (later tasks add their service sections above this line)
 echo "Sample data\n";
