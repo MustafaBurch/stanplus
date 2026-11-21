@@ -90,3 +90,66 @@
    branch was tracking `origin/main`, so a plain `git push` would have gone to `main`;
    `git branch --unset-upstream` removed that link.
 
+## Milestone 3 – Services, routes, OpenAPI, external API
+
+<!-- DRAFT written by the AI from its work log. Check every point and reword it in your own words before submitting. -->
+
+### Tools used
+
+- **Claude Code (VS Code)** – read the project requirements PDF and the course lectures
+  "4. Business Logic Layer and Services", "05. Presentation Layer" and "6. OpenAPI Standard";
+  found that swagger-php 6 needs PHP 8.2+ while XAMPP has PHP 8.0 and proposed three ways
+  around it; wrote a design document and a task-by-task plan; implemented the plan test-first
+  (Validator, BaseService, the six services, NominatimService, the FlightPHP routes, the
+  Swagger documentation and the test scripts `test_services.php` and `test_routes.php`);
+  ran the tests and the Nominatim failure demo; updated README.md and AGENTS.md.
+  I chose the approach, approved the design and the plan, and approved the first commits.
+
+### Most important prompts
+
+1. "whats the milestone 3" – the AI read the requirements PDF and explained what Milestone 3
+   needs for this project.
+2. "go with A" – run the backend with Homebrew PHP 8.5 (`php -S`) and keep only the database
+   in XAMPP, so swagger-php 6 works as in the lecture.
+3. "approved, no PUT for favorites" – approved the design; a favorite has nothing to edit,
+   so it gets GET, POST and DELETE only.
+4. "inline, mysql is running, start task 1", then "ok commit, and commit the rest yourself".
+
+### Cases where the AI was wrong or produced poor code
+
+1. **What was wrong:** `swagger.php` only ran the swagger-php Generator over `doc_setup.php`
+   and `paths/`. The generated document was just `{"openapi": "3.0.0"}`, without any endpoint.
+   **How I noticed:** The Swagger checks in `test_routes.php` failed, and opening
+   `swagger.php` showed the almost empty JSON.
+   **How I fixed it:** swagger-php reads the attributes through reflection, which only sees
+   classes PHP has already loaded. `swagger.php` now requires `doc_setup.php` and every file
+   in `paths/` before it runs the Generator, as lecture 6 describes.
+
+2. **What was wrong:** `doc_setup.php` put the shared `#[OA\Response]` / `#[OA\Parameter]`
+   attributes and the `#[OA\Schema]` attributes on one class. swagger-php then silently
+   dropped every schema, so all `$ref`s (`City`, `Error`, ...) pointed to nothing, and the
+   route tests still passed.
+   **How I noticed:** By printing the generated document: `components` had `responses` and
+   `parameters`, but no `schemas`.
+   **How I fixed it:** Found the cause by removing parts of the file until the schemas came
+   back, then moved the setup and the schemas to two separate classes (`OpenApiSetup`,
+   `OpenApiSchemas`). Added a check to `test_routes.php` that every `$ref` in the document
+   exists, and confirmed that it fails on the old document.
+
+3. **What was wrong:** `BaseService::update()` passed whatever `before_save()` returned
+   straight to `BaseDao::update()`. A `PUT /apartments/{id}` with only `"status": ""` (an
+   empty form field) became an empty update, and `BaseDao` threw an exception: a 500.
+   **How I noticed:** A test for exactly this request crashed with
+   `InvalidArgumentException: No valid columns to update`.
+   **How I fixed it:** `update()` now skips the DAO call when there is nothing left to
+   save and returns the unchanged apartment (200).
+
+4. **What was wrong:** The plan expected `PUT /favorites/{id}` to answer 404
+   "Endpoint not found.". Once `GET` and `DELETE /favorites/{id}` existed, FlightPHP
+   answered 405 "Method Not Allowed" as plain text (not JSON) with a wrong list of
+   allowed methods.
+   **How I noticed:** That check passed before the favorite routes existed and failed
+   right after they were added.
+   **How I fixed it:** `index.php` maps Flight's `methodNotFound` to a JSON answer
+   (405, `{"error": "This method is not allowed for this endpoint."}`), and the tests
+   check it for favorites and for `PATCH /cities/1`.
