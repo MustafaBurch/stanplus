@@ -92,7 +92,6 @@
 
 ## Milestone 3 – Services, routes, OpenAPI, external API
 
-<!-- DRAFT written by the AI from its work log. Check every point and reword it in your own words before submitting. -->
 
 ### Tools used
 
