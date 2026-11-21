@@ -96,5 +96,24 @@ check("Swagger documents all city endpoints",
     documented($doc, "GET", "/cities") && documented($doc, "POST", "/cities") && documented($doc, "GET", "/cities/{id}")
     && documented($doc, "PUT", "/cities/{id}") && documented($doc, "DELETE", "/cities/{id}"));
 
+echo "Users\n";
+$r = request("GET", "/backend/users");
+check("GET /users -> 200 and no row has password_hash",
+    $r["status"] === 200 && count($r["body"]) >= 6 && !array_filter($r["body"], fn($u) => array_key_exists("password_hash", $u)));
+$new_user = ["first_name" => "Route", "last_name" => "Test", "email" => "route.test@example.com", "password" => "Secret123"];
+$r = request("POST", "/backend/users", $new_user);
+check("POST /users -> 201 without password_hash", $r["status"] === 201 && !array_key_exists("password_hash", $r["body"]));
+$id = $r["body"]["id"];
+check("POST /users with a used email -> 400",
+    request("POST", "/backend/users", array_merge($new_user, ["email" => "amra.hodzic@example.com"]))["status"] === 400);
+check("GET /users/{id} -> 200", request("GET", "/backend/users/$id")["status"] === 200);
+check("PUT /users/{id} -> 200 with the new phone",
+    request("PUT", "/backend/users/$id", ["phone" => "+387 61 111 111"])["body"]["phone"] === "+387 61 111 111");
+check("GET /users/999999 -> 404", request("GET", "/backend/users/999999")["status"] === 404);
+check("DELETE /users/{id} -> 200 User deleted.", request("DELETE", "/backend/users/$id")["body"] === ["message" => "User deleted."]);
+check("Swagger documents all user endpoints",
+    documented($doc, "GET", "/users") && documented($doc, "POST", "/users") && documented($doc, "GET", "/users/{id}")
+    && documented($doc, "PUT", "/users/{id}") && documented($doc, "DELETE", "/users/{id}"));
+
 echo $failed === 0 ? "\nAll checks passed.\n" : "\n$failed check(s) failed.\n";
 exit($failed === 0 ? 0 : 1);

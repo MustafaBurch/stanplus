@@ -12,6 +12,7 @@ if (php_sapi_name() !== 'cli') {
 ini_set('error_log', __DIR__ . '/../logs/error.log');
 
 require_once __DIR__ . '/CityService.php';
+require_once __DIR__ . '/UserService.php';
 
 $failed = 0;
 
@@ -56,6 +57,32 @@ check("get_all() includes apartment_count", array_column($cities->get_all(), "ap
 check("a city that has apartments can't be deleted", error_status(fn() => $cities->delete(1)) === 400);
 $cities->delete($city["id"]);
 check("delete() removes an empty city", error_status(fn() => $cities->get_by_id($city["id"])) === 404);
+
+echo "UserService\n";
+$users = new UserService();
+$user = $users->add(["first_name" => "Test", "last_name" => "User", "email" => " Test.M3@Example.com ",
+    "password" => "Secret123", "role" => "", "password_hash" => "x"]);
+check("add() returns the user without password_hash", $user["id"] > 0 && !array_key_exists("password_hash", $user));
+check("the email is saved trimmed and lowercase", $user["email"] === "test.m3@example.com");
+check("an empty role becomes the default role 'user'", $user["role"] === "user");
+check("the password is stored as a hash", password_verify("Secret123", (new UserDao())->get_by_email("test.m3@example.com")["password_hash"]));
+check("an email that differs only by spaces/capitals is a duplicate",
+    error_status(fn() => $users->add(["first_name" => "A", "last_name" => "B", "email" => " AMRA.HODZIC@example.com ", "password" => "Secret123"])) === 400);
+check("an invalid email is refused", error_status(fn() => $users->add(["first_name" => "A", "last_name" => "B", "email" => "not-an-email", "password" => "Secret123"])) === 400);
+check("a password is required on create", error_status(fn() => $users->add(["first_name" => "A", "last_name" => "B", "email" => "a.b@example.com"])) === 400);
+check("a password under 8 characters is refused", error_status(fn() => $users->update($user["id"], ["password" => "short"])) === 400);
+check("an unknown role is refused", error_status(fn() => $users->update($user["id"], ["role" => "superadmin"])) === 400);
+check("update() keeps the same email without a duplicate error",
+    $users->update($user["id"], ["email" => "test.m3@example.com", "phone" => "+387 61 000 000"])["phone"] === "+387 61 000 000");
+$users->update($user["id"], ["password" => "NewSecret1"]);
+check("update() re-hashes a new password", password_verify("NewSecret1", (new UserDao())->get_by_email("test.m3@example.com")["password_hash"]));
+// Last-admin rule: make Selma (2) a user for a moment, so Emir (1) is the only admin
+$users->update(2, ["role" => "user"]);
+check("the last admin can't become a user", error_status(fn() => $users->update(1, ["role" => "user"])) === 400);
+check("the last admin can't be deleted", error_status(fn() => $users->delete(1)) === 400);
+$users->update(2, ["role" => "admin"]);
+$users->delete($user["id"]);
+check("delete() removes the user", error_status(fn() => $users->get_by_id($user["id"])) === 404);
 
 // (later tasks add their service sections above this line)
 echo "Sample data\n";

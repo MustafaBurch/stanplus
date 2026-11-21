@@ -66,6 +66,7 @@ check("new user gets the default role 'user'", $users->get_by_id($user["id"])["r
 check("get_by_email() returns the hash for login",
     password_verify("Test123!", $users->get_by_email("test.user@example.com")["password_hash"]));
 check("update() changes the phone", $users->update(["phone" => "+387 62 111 111"], $user["id"]) === 1);
+check("count_by_role('admin') is 2", $users->count_by_role("admin") === 2);
 check("a second account with the same email is refused", db_error_code(function () use ($users) {
     $users->add(["first_name" => "X", "last_name" => "Y", "email" => "amra.hodzic@example.com", "password_hash" => "x"]);
 }) === "23000");

@@ -30,6 +30,12 @@ class UserDao extends BaseDao
         return $user;
     }
 
+    // How many accounts have this role (the last admin can't be removed)
+    public function count_by_role($role)
+    {
+        return (int) $this->query_unique("SELECT COUNT(*) AS total FROM users WHERE role = :role", ["role" => $role])["total"];
+    }
+
     // Only for login: the one method that returns password_hash
     public function get_by_email($email)
     {

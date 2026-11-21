@@ -39,6 +39,27 @@ class OpenApiSetup
     new OA\Property(property: 'apartment_count', type: 'integer', description: 'Only in the list of all cities', example: 0),
 ])]
 
+// ===== Users =====
+
+#[OA\Schema(schema: 'UserInput', required: ['first_name', 'last_name', 'email', 'password'], properties: [
+    new OA\Property(property: 'first_name', type: 'string', maxLength: 50, example: 'Amar'),
+    new OA\Property(property: 'last_name', type: 'string', maxLength: 50, example: 'Delić'),
+    new OA\Property(property: 'email', type: 'string', format: 'email', maxLength: 100, example: 'amar.delic@example.com'),
+    new OA\Property(property: 'password', type: 'string', format: 'password', writeOnly: true, minLength: 8, maxLength: 72,
+        description: 'Required for a new user, optional on update', example: 'Secret123'),
+    new OA\Property(property: 'phone', type: 'string', maxLength: 30, nullable: true, example: '+387 61 222 333'),
+    new OA\Property(property: 'role', type: 'string', enum: ['admin', 'user'], default: 'user'),
+])]
+#[OA\Schema(schema: 'User', properties: [
+    new OA\Property(property: 'id', type: 'integer', example: 3),
+    new OA\Property(property: 'first_name', type: 'string', example: 'Amra'),
+    new OA\Property(property: 'last_name', type: 'string', example: 'Hodžić'),
+    new OA\Property(property: 'email', type: 'string', format: 'email', example: 'amra.hodzic@example.com'),
+    new OA\Property(property: 'phone', type: 'string', nullable: true, example: '+387 61 234 567'),
+    new OA\Property(property: 'role', type: 'string', enum: ['admin', 'user'], example: 'user'),
+    new OA\Property(property: 'created_at', type: 'string', example: '2026-03-12 18:20:00'),
+])]
+
 class OpenApiSchemas
 {
 }
