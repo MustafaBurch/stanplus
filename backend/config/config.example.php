@@ -14,6 +14,8 @@ class Config
 
     // Nominatim (OpenStreetMap) has no API key, but requires an identifying User-Agent
     public static function NOMINATIM_USER_AGENT() { return self::get_env('NOMINATIM_USER_AGENT', 'StanPlus student project (your-email@stu.ibu.edu.ba)'); }
+    public static function NOMINATIM_URL()        { return self::get_env('NOMINATIM_URL', 'https://nominatim.openstreetmap.org'); }
+    public static function NOMINATIM_TIMEOUT()    { return self::get_env('NOMINATIM_TIMEOUT', 5); }   // seconds
 
     // A server environment variable (e.g. on the hosting platform) wins over the default value
     private static function get_env($name, $default)

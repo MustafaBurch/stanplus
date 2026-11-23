@@ -12,7 +12,7 @@ class ApartmentDao extends BaseDao
 
     // Allowed sort orders. ORDER BY can't use placeholders, so the user picks a key
     // and only SQL from this list is ever used.
-    private const SORTS = [
+    public const SORTS = [
         "newest"     => "a.created_at DESC",
         "price_asc"  => "a.price ASC",
         "price_desc" => "a.price DESC",
