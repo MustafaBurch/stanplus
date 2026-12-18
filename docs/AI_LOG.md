@@ -162,3 +162,81 @@
    **How I noticed:** In the final review, by sending such paths with `curl --path-as-is`.
    **How I fixed it:** `server.php` now answers 404 for any path that contains `..`;
    `test_routes.php` sends paths unchanged (`CURLOPT_PATH_AS_IS`) and checks three of them.
+## Milestone 4 – Authentication, middleware, logging, connected frontend
+
+> Draft written by Claude Code from what happened during the work – to be checked and confirmed by me before submission.
+
+### Tools used
+
+- **Claude Code (VS Code)** – read the Milestone 4 requirements and the course's AJAX lecture;
+  proposed the ways to connect the frontend (jQuery `$.ajax` in one `RestClient`, as in the
+  lecture, or `fetch`); wrote a design document and a task-by-task plan; implemented it
+  test-first: `Logger` and the request/error logging, JWT login and registration
+  (`AuthService`, firebase/php-jwt), `AuthMiddleware` and `RoleMiddleware`, the ownership rules
+  in the services, the 401/403 documentation in Swagger, and the whole frontend (`RestClient`,
+  `Auth`, router guards, role-based navbar, one page script per view). The frontend was checked
+  with a Playwright script outside the repository that clicks through every page as guest,
+  user and admin. Updated README.md and AGENTS.md.
+  I chose the approach, approved the design and the plan, and let it run the plan in one session.
+
+### Most important prompts
+
+1. "uradi mi milestine 4" ("do Milestone 4 for me") – the AI read the requirements and asked
+   which way to connect the frontend.
+2. "daj mi A" ("give me A") – jQuery `$.ajax` wrapped in one `RestClient`, as in lecture 10;
+   this also approved the proposed design.
+3. "native, kreni" ("native, go") – run the plan inline in this session, without a separate
+   agent per task.
+
+### Cases where the AI was wrong or produced poor code
+
+1. **What was wrong:** The first version of the new access tests in `test_routes.php` sent real
+   requests like `DELETE /users/1` and `DELETE /apartments/1` without a token, to check that
+   they answer 401. In the test-first order these tests run *before* the routes are protected,
+   so the run would really have deleted sample users and apartments.
+   **How I noticed:** Claude Code's own safety check refused to run the command.
+   **How I fixed it:** The access checks now only use ids that don't exist (999999), empty bodies
+   and rows the test creates itself, so even against open routes nothing real can be deleted.
+   AGENTS.md now has this as a rule for all tests.
+
+2. **What was wrong:** When a test script crashed in the middle (e.g. a fatal error because a
+   method didn't exist yet), it never reached its clean-up, and its rows stayed in the database
+   (a test user and two "Test apartment M3" rows). The next runs then failed in unrelated places:
+   "GET /apartments with filters" and "still 8 apartments".
+   **How I noticed:** Checks that had nothing to do with the change suddenly failed; listing the
+   apartments showed the leftover rows.
+   **How I fixed it:** Deleted the leftover rows. The browser checks create their test rows in
+   `try` and delete them in `finally`, so a failing check can't leave rows behind.
+
+3. **What was wrong:** The first check that a failed login is logged *without the password* read
+   only the last line of `error.log`. Another failed login (with an unknown email) was written
+   after it, so the check looked at the wrong line.
+   **How I noticed:** The check failed although the log line was correct.
+   **How I fixed it:** The check now searches the whole (temporary) log for the email and makes
+   sure the password `Wrong1234` appears nowhere.
+
+4. **What was wrong:** The router already closed an open modal before showing the next page
+   (fixed in Milestone 1), but only when the modal was fully open. Bootstrap ignores `hide()`
+   while a modal is still fading in (about 0.3 s), so pressing *Back* right after opening a modal
+   left the dark backdrop over the next page again.
+   **How I noticed:** The browser check "no modal backdrop left after leaving a page with an open
+   modal" failed on the users page.
+   **How I fixed it:** The modals no longer have the `fade` class: without the animation
+   `hide()` works at once, every time.
+
+5. **What was wrong:** The first browser check for the profile page looked for "Amra Hodžić",
+   "3 favorites" and "3 inquiries" anywhere on the page. The old static profile page already
+   contained exactly these texts, so the check passed before any code was written and proved
+   nothing.
+   **How I noticed:** In the run before the implementation, that check passed while all the
+   others failed.
+   **How I fixed it:** The check now reads specific elements that only the new page script fills
+   (`#profName`, `#profFavoriteCount`, `#profInquiryCount`).
+
+6. **What was wrong:** `AuthService` used the JWT library, but `test_services.php` (which runs the
+   services directly, without `index.php`) never loaded Composer's autoloader. The service test
+   stopped with `Fatal error: Class "Firebase\JWT\JWT" not found` in `AuthService.php`; because it
+   crashed half-way, it also left its test user in the database (case 2).
+   **How I noticed:** The services test ended with the fatal error instead of "All checks passed.".
+   **How I fixed it:** `test_services.php` now requires `vendor/autoload.php`, like `index.php`,
+   and the leftover user was deleted.
