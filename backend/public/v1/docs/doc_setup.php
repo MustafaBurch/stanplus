@@ -18,6 +18,10 @@ use OpenApi\Attributes as OA;
 #[OA\Parameter(parameter: 'id', name: 'id', in: 'path', required: true, description: 'The id', schema: new OA\Schema(type: 'integer', example: 1))]
 #[OA\Response(response: 'BadRequest', description: 'Invalid input or a broken rule', content: new OA\JsonContent(ref: '#/components/schemas/Error'))]
 #[OA\Response(response: 'NotFound', description: 'No entity with this id', content: new OA\JsonContent(ref: '#/components/schemas/Error'))]
+#[OA\Response(response: 'Unauthorized', description: 'No token, or the token is broken or expired (log in again)', content: new OA\JsonContent(ref: '#/components/schemas/Error'))]
+#[OA\Response(response: 'Forbidden', description: 'Logged in, but not allowed: an admin-only endpoint, or another user\'s data', content: new OA\JsonContent(ref: '#/components/schemas/Error'))]
+// The login token: "Authorize" in Swagger UI, then paste the token from POST /auth/login
+#[OA\SecurityScheme(securityScheme: 'bearerAuth', type: 'http', scheme: 'bearer', bearerFormat: 'JWT')]
 class OpenApiSetup
 {
 }
@@ -133,6 +137,34 @@ class OpenApiSetup
     allOf: [new OA\Schema(ref: '#/components/schemas/Apartment')], properties: [
     new OA\Property(property: 'favorite_id', type: 'integer', example: 1),
     new OA\Property(property: 'saved_at', type: 'string', example: '2026-10-01 10:00:00'),
+])]
+
+// ===== Auth =====
+
+#[OA\Schema(schema: 'LoginInput', required: ['email', 'password'], properties: [
+    new OA\Property(property: 'email', type: 'string', format: 'email', example: 'amra.hodzic@example.com'),
+    new OA\Property(property: 'password', type: 'string', format: 'password', example: 'User123!'),
+])]
+#[OA\Schema(schema: 'RegisterInput', required: ['first_name', 'last_name', 'email', 'password'], properties: [
+    new OA\Property(property: 'first_name', type: 'string', maxLength: 50, example: 'Amar'),
+    new OA\Property(property: 'last_name', type: 'string', maxLength: 50, example: 'Delić'),
+    new OA\Property(property: 'email', type: 'string', format: 'email', maxLength: 100, example: 'amar.delic@example.com'),
+    new OA\Property(property: 'phone', type: 'string', maxLength: 30, nullable: true, example: '+387 61 222 333'),
+    new OA\Property(property: 'password', type: 'string', format: 'password', minLength: 8, maxLength: 72, example: 'Secret123'),
+])]
+#[OA\Schema(schema: 'AuthResult', description: 'The token to send as "Authorization: Bearer <token>", and the user (without the password hash)', properties: [
+    new OA\Property(property: 'token', type: 'string', example: 'eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9...'),
+    new OA\Property(property: 'user', ref: '#/components/schemas/User'),
+])]
+#[OA\Schema(schema: 'ProfileInput', description: 'Only the fields to change. Role and password can\'t be changed here.', properties: [
+    new OA\Property(property: 'first_name', type: 'string', maxLength: 50, example: 'Amra'),
+    new OA\Property(property: 'last_name', type: 'string', maxLength: 50, example: 'Hodžić'),
+    new OA\Property(property: 'email', type: 'string', format: 'email', maxLength: 100, example: 'amra.hodzic@example.com'),
+    new OA\Property(property: 'phone', type: 'string', maxLength: 30, nullable: true, example: '+387 61 234 567'),
+])]
+#[OA\Schema(schema: 'PasswordInput', required: ['current_password', 'new_password'], properties: [
+    new OA\Property(property: 'current_password', type: 'string', format: 'password', example: 'User123!'),
+    new OA\Property(property: 'new_password', type: 'string', format: 'password', minLength: 8, maxLength: 72, example: 'NewSecret1'),
 ])]
 
 // ===== Geocoding (external API) =====

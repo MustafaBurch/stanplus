@@ -10,6 +10,7 @@ class Config
     public static function DB_USER()     { return self::get_env('DB_USER', 'root'); }
     public static function DB_PASSWORD() { return self::get_env('DB_PASSWORD', ''); }
 
+    // Signs the login tokens: a long random string, at least 32 characters (HS256 needs 256 bits)
     public static function JWT_SECRET()  { return self::get_env('JWT_SECRET', 'change-me-to-a-long-random-string'); }
 
     // Nominatim (OpenStreetMap) has no API key, but requires an identifying User-Agent

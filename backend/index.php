@@ -5,6 +5,8 @@ require __DIR__ . '/vendor/autoload.php';
 require_once __DIR__ . '/utils/exceptions.php';
 require_once __DIR__ . '/utils/Logger.php';
 require_once __DIR__ . '/middleware/RequestLogMiddleware.php';
+require_once __DIR__ . '/middleware/AuthMiddleware.php';
+require_once __DIR__ . '/middleware/RoleMiddleware.php';
 
 // PHP errors go to the error log, never into a JSON answer
 ini_set('display_errors', '0');
@@ -17,6 +19,11 @@ date_default_timezone_set('Europe/Sarajevo');   // the time in the log lines
 // Request logging: after every answer (also errors and 404), one line in info.log
 Flight::onEvent('flight.response.sent', [new RequestLogMiddleware(), 'log']);
 
+// Authentication (401) and the admin role check (403): created once here, attached to route groups
+// in the route files: Flight::group('', function () { ... }, [Flight::auth_middleware(), Flight::admin_middleware()]);
+Flight::register('auth_middleware', 'AuthMiddleware');
+Flight::register('admin_middleware', 'RoleMiddleware', ['admin']);
+
 // ===== Services: one object per request, used in routes as Flight::<name>() =====
 
 require_once __DIR__ . '/services/CityService.php';
@@ -25,6 +32,7 @@ require_once __DIR__ . '/services/ApartmentService.php';
 require_once __DIR__ . '/services/ApartmentImageService.php';
 require_once __DIR__ . '/services/InquiryService.php';
 require_once __DIR__ . '/services/FavoriteService.php';
+require_once __DIR__ . '/services/AuthService.php';
 
 Flight::register('city_service', 'CityService');
 Flight::register('user_service', 'UserService');
@@ -32,9 +40,11 @@ Flight::register('apartment_service', 'ApartmentService');
 Flight::register('apartment_image_service', 'ApartmentImageService');
 Flight::register('inquiry_service', 'InquiryService');
 Flight::register('favorite_service', 'FavoriteService');
+Flight::register('auth_service', 'AuthService');
 
 // ===== Routes =====
 
+require_once __DIR__ . '/routes/auth_routes.php';
 require_once __DIR__ . '/routes/city_routes.php';
 require_once __DIR__ . '/routes/user_routes.php';
 require_once __DIR__ . '/routes/apartment_routes.php';

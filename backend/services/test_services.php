@@ -8,6 +8,7 @@ if (php_sapi_name() !== 'cli') {
     exit("Run this file from the terminal.\n");   // never from the browser
 }
 
+require __DIR__ . '/../vendor/autoload.php';   // Composer libraries (firebase/php-jwt)
 require_once __DIR__ . '/../utils/Logger.php';
 
 // The test writes its log lines to a temporary folder, so the real logs only show real requests
@@ -21,6 +22,9 @@ require_once __DIR__ . '/NominatimService.php';
 require_once __DIR__ . '/ApartmentImageService.php';
 require_once __DIR__ . '/InquiryService.php';
 require_once __DIR__ . '/FavoriteService.php';
+require_once __DIR__ . '/AuthService.php';
+
+use Firebase\JWT\JWT;
 
 // No test may call the real Nominatim: an address where nothing listens, and a fake (as in lecture 4)
 $offline = new NominatimService("http://127.0.0.1:9", 2);
@@ -211,6 +215,43 @@ check("a missing apartment is refused", error_status(fn() => $favorites->add(["u
 check("get_all(3) returns Amra's 4 saved apartments", count($favorites->get_all(3)) === 4);
 $favorites->delete($favorite["id"]);
 check("delete() removes the favorite", count($favorites->get_all(3)) === 3);
+
+echo "AuthService\n";
+$auth = new AuthService();
+$result = $auth->register(["first_name" => "Auth", "last_name" => "Test", "email" => "auth.test@example.com",
+    "password" => "Secret123", "role" => "admin"]);
+check("register() ignores the role and returns a token", $result["user"]["role"] === "user" && is_string($result["token"]));
+check("register() never returns password_hash", !array_key_exists("password_hash", $result["user"]));
+check("the token holds the user", $auth->verify_token($result["token"])["email"] === "auth.test@example.com");
+check("login() with the right password -> token",
+    isset($auth->login(["email" => "auth.test@example.com", "password" => "Secret123"])["token"]));
+check("login() with a wrong password -> 401",
+    error_status(fn() => $auth->login(["email" => "auth.test@example.com", "password" => "Wrong1234"])) === 401);
+check("login() with an unknown email -> 401",
+    error_status(fn() => $auth->login(["email" => "nobody@example.com", "password" => "Secret123"])) === 401);
+check("login() without a password -> 400", error_status(fn() => $auth->login(["email" => "auth.test@example.com"])) === 400);
+$error_log = file_get_contents(sys_get_temp_dir() . "/error.log");
+check("a failed login is in error.log with the email, never the password",
+    str_contains($error_log, "Failed login: email=auth.test@example.com") && !str_contains($error_log, "Wrong1234"));
+$expired = JWT::encode(["exp" => time() - 10, "user" => ["id" => 1]], Config::JWT_SECRET(), "HS256");
+check("an expired token -> 401", error_status(fn() => $auth->verify_token($expired)) === 401);
+$forged = JWT::encode(["exp" => time() + 60, "user" => ["id" => 1, "role" => "admin"]], str_repeat("wrong-secret", 4), "HS256");
+check("a token signed with another secret -> 401", error_status(fn() => $auth->verify_token($forged)) === 401);
+check("a broken token -> 401", error_status(fn() => $auth->verify_token("abc.def.ghi")) === 401);
+$users = new UserService();
+$id = $result["user"]["id"];
+check("update_profile() can't change the role",
+    $users->update_profile($id, ["phone" => "+387 61 000 000", "role" => "admin"])["role"] === "user");
+check("AuthService::update_profile() returns a new token with the new name",
+    $auth->verify_token($auth->update_profile($id, ["first_name" => "Ćamil"])["token"])["first_name"] === "Ćamil");
+check("change_password() with a wrong current password -> 400",
+    error_status(fn() => $users->change_password($id, ["current_password" => "Nope12345", "new_password" => "NewSecret1"])) === 400);
+check("change_password() with a too short new password -> 400",
+    error_status(fn() => $users->change_password($id, ["current_password" => "Secret123", "new_password" => "short"])) === 400);
+$users->change_password($id, ["current_password" => "Secret123", "new_password" => "NewSecret1"]);
+check("after change_password() the new password logs in",
+    isset($auth->login(["email" => "auth.test@example.com", "password" => "NewSecret1"])["token"]));
+$users->delete($id);
 
 echo "Sample data\n";
 check("still 6 users, 5 cities, 8 apartments, 16 images, 6 inquiries, 3 favorites",

@@ -22,13 +22,18 @@ function check($label, $ok)
     }
 }
 
-// One HTTP request; $body is an array (sent as JSON) or a raw string. Returns the status and the decoded JSON.
-function request($method, $path, $body = null)
+// One HTTP request; $body is an array (sent as JSON) or a raw string, $token the JWT from login().
+// Returns the status and the decoded JSON.
+function request($method, $path, $body = null, $token = null)
 {
+    $headers = ["Content-Type: application/json"];
+    if ($token !== null) {
+        $headers[] = "Authorization: Bearer $token";
+    }
     $curl = curl_init(HOST . $path);
     curl_setopt_array($curl, [
         CURLOPT_CUSTOMREQUEST => $method, CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 15,
-        CURLOPT_HTTPHEADER => ["Content-Type: application/json"],
+        CURLOPT_HTTPHEADER => $headers,
         CURLOPT_PATH_AS_IS => true,   // send "/../" as it is (curl would clean it up), like an attacker could
     ]);
     if ($body !== null) {
@@ -36,6 +41,12 @@ function request($method, $path, $body = null)
     }
     $text = curl_exec($curl);
     return ["status" => curl_getinfo($curl, CURLINFO_HTTP_CODE), "body" => json_decode((string) $text, true)];
+}
+
+// Logs in through the API and returns the token (null if the login failed)
+function login($email, $password)
+{
+    return request("POST", "/backend/auth/login", ["email" => $email, "password" => $password])["body"]["token"] ?? null;
 }
 
 echo "Server and error handling\n";
@@ -101,6 +112,42 @@ check("swagger.php returns an OpenAPI document", $swagger["status"] === 200 && i
 check("every \$ref in the document exists (no missing schema)", is_array($doc) && broken_refs($doc) === []);
 check("the server URL is computed from the request", ($doc["servers"][0]["url"] ?? null) === HOST . "/backend");
 check("the Swagger UI page is served", request("GET", "/backend/public/v1/docs/")["status"] === 200);
+
+echo "Auth\n";
+$admin = login("emir.kovacevic@stanplus.ba", "Admin123!");
+$amra = login("amra.hodzic@example.com", "User123!");
+check("POST /auth/login -> 200 with a token for both roles", is_string($admin) && is_string($amra));
+$r = request("POST", "/backend/auth/login", ["email" => "amra.hodzic@example.com", "password" => "wrong-pass"]);
+check("wrong password -> 401 Invalid email or password.", $r["status"] === 401 && $r["body"] === ["error" => "Invalid email or password."]);
+$error_log = @file_get_contents(__DIR__ . "/../logs/error.log") ?: "";
+check("a failed login is in error.log with the email", str_contains($error_log, "Failed login: email=amra.hodzic@example.com"));
+check("a successful login is in info.log", str_contains(@file_get_contents(__DIR__ . "/../logs/info.log") ?: "", "Login: user=3 role=user"));
+check("POST /auth/login without a password -> 400",
+    request("POST", "/backend/auth/login", ["email" => "amra.hodzic@example.com"])["status"] === 400);
+check("GET /auth/me without a token -> 401 JSON", request("GET", "/backend/auth/me")["body"] === ["error" => "Please log in first."]);
+check("GET /auth/me with a broken token -> 401", request("GET", "/backend/auth/me", null, "abc.def.ghi")["status"] === 401);
+check("GET /auth/me -> Amra", (request("GET", "/backend/auth/me", null, $amra)["body"]["email"] ?? null) === "amra.hodzic@example.com");
+$r = request("POST", "/backend/auth/register", ["first_name" => "Reg", "last_name" => "Test", "email" => "reg.test@example.com",
+    "password" => "Secret123", "role" => "admin"]);
+check("POST /auth/register -> 201 with a token and role user",
+    $r["status"] === 201 && isset($r["body"]["token"]) && $r["body"]["user"]["role"] === "user");
+$reg_id = $r["body"]["user"]["id"] ?? 0;
+$reg_token = $r["body"]["token"] ?? null;
+check("POST /auth/register with a used email -> 400",
+    request("POST", "/backend/auth/register", ["first_name" => "Reg", "last_name" => "Test", "email" => "reg.test@example.com",
+        "password" => "Secret123"])["status"] === 400);
+$me = request("PUT", "/backend/auth/me", ["first_name" => "Ćamil", "role" => "admin"], $reg_token)["body"];
+check("PUT /auth/me -> new token, new name, role unchanged",
+    isset($me["token"]) && ($me["user"]["first_name"] ?? null) === "Ćamil" && $me["user"]["role"] === "user");
+check("PUT /auth/me/password with a wrong current password -> 400",
+    request("PUT", "/backend/auth/me/password", ["current_password" => "x", "new_password" => "NewSecret1"], $reg_token)["status"] === 400);
+check("PUT /auth/me/password -> 200 Password changed.",
+    request("PUT", "/backend/auth/me/password", ["current_password" => "Secret123", "new_password" => "NewSecret1"], $reg_token)["body"]
+    === ["message" => "Password changed."]);
+request("DELETE", "/backend/users/$reg_id");   // Task 3 adds the admin token to this call
+check("Swagger documents the auth endpoints with bearerAuth on /auth/me",
+    documented($doc, "POST", "/auth/login") && documented($doc, "POST", "/auth/register") && documented($doc, "PUT", "/auth/me/password")
+    && isset($doc["components"]["securitySchemes"]["bearerAuth"]) && isset($doc["paths"]["/auth/me"]["get"]["security"]));
 
 echo "Cities\n";
 $r = request("GET", "/backend/cities");
