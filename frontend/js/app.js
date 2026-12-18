@@ -18,6 +18,8 @@ const PAGES = {
   'admin-dashboard': AdminDashboardPage,
   'admin-cities': AdminCitiesPage,
   'admin-users': AdminUsersPage,
+  'admin-apartments': AdminApartmentsPage,
+  'admin-inquiries': AdminInquiriesPage,
   'login': LoginPage,
   'register': RegisterPage
 };

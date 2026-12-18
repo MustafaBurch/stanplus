@@ -1,4 +1,4 @@
-<!-- Admin: manage apartments -->
+<!-- Admin: manage apartments (#admin-apartments), filled by js/pages/admin-apartments-page.js -->
 <div class="page-header">
   <div class="container">
     <h1>Apartments</h1>
@@ -8,15 +8,16 @@
 
 <div class="container">
   <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-    <input type="search" class="form-control w-auto flex-grow-1 flex-sm-grow-0" placeholder="Search apartments..." aria-label="Search apartments">
-    <button type="button" class="btn btn-gold" data-bs-toggle="modal" data-bs-target="#apartmentModal">
+    <!-- The search works in the browser on the loaded list -->
+    <input type="search" id="apartmentSearch" class="form-control w-auto flex-grow-1 flex-sm-grow-0" placeholder="Search by title, city or address..." aria-label="Search apartments">
+    <button type="button" id="addApartmentButton" class="btn btn-gold">
       <i class="bi bi-plus-lg me-1"></i>Add apartment
     </button>
   </div>
 
   <div class="card shadow-soft">
     <div class="table-responsive">
-      <table class="table table-hover mb-0">
+      <table class="table table-hover align-middle mb-0">
         <thead>
           <tr>
             <th>#</th>
@@ -26,153 +27,114 @@
             <th>Area</th>
             <th>Rooms</th>
             <th>Status</th>
+            <th>Map</th>
             <th class="text-end">Actions</th>
           </tr>
         </thead>
-        <tbody>
-          <tr>
-            <td>1</td><td class="text-nowrap">2-room apartment, Grbavica</td><td>Sarajevo</td><td class="text-nowrap">189.000 KM</td><td class="text-nowrap">62 m²</td><td>2</td>
-            <td><span class="badge badge-available">Available</span></td>
-            <td class="text-end text-nowrap">
-              <button type="button" class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#apartmentModal" title="Edit"><i class="bi bi-pencil"></i></button>
-              <button type="button" class="btn btn-sm btn-outline-danger" title="Delete"><i class="bi bi-trash"></i></button>
-            </td>
-          </tr>
-          <tr>
-            <td>2</td><td class="text-nowrap">3-room apartment, Marijin Dvor</td><td>Sarajevo</td><td class="text-nowrap">298.000 KM</td><td class="text-nowrap">84 m²</td><td>3</td>
-            <td><span class="badge badge-available">Available</span></td>
-            <td class="text-end text-nowrap">
-              <button type="button" class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#apartmentModal" title="Edit"><i class="bi bi-pencil"></i></button>
-              <button type="button" class="btn btn-sm btn-outline-danger" title="Delete"><i class="bi bi-trash"></i></button>
-            </td>
-          </tr>
-          <tr>
-            <td>3</td><td class="text-nowrap">Studio apartment, Centar</td><td>Sarajevo</td><td class="text-nowrap">125.000 KM</td><td class="text-nowrap">34 m²</td><td>1</td>
-            <td><span class="badge badge-reserved">Reserved</span></td>
-            <td class="text-end text-nowrap">
-              <button type="button" class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#apartmentModal" title="Edit"><i class="bi bi-pencil"></i></button>
-              <button type="button" class="btn btn-sm btn-outline-danger" title="Delete"><i class="bi bi-trash"></i></button>
-            </td>
-          </tr>
-          <tr>
-            <td>4</td><td class="text-nowrap">3-room apartment with river view</td><td>Mostar</td><td class="text-nowrap">215.000 KM</td><td class="text-nowrap">71 m²</td><td>3</td>
-            <td><span class="badge badge-available">Available</span></td>
-            <td class="text-end text-nowrap">
-              <button type="button" class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#apartmentModal" title="Edit"><i class="bi bi-pencil"></i></button>
-              <button type="button" class="btn btn-sm btn-outline-danger" title="Delete"><i class="bi bi-trash"></i></button>
-            </td>
-          </tr>
-          <tr>
-            <td>5</td><td class="text-nowrap">2-room apartment, city centre</td><td>Tuzla</td><td class="text-nowrap">142.000 KM</td><td class="text-nowrap">58 m²</td><td>2</td>
-            <td><span class="badge badge-available">Available</span></td>
-            <td class="text-end text-nowrap">
-              <button type="button" class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#apartmentModal" title="Edit"><i class="bi bi-pencil"></i></button>
-              <button type="button" class="btn btn-sm btn-outline-danger" title="Delete"><i class="bi bi-trash"></i></button>
-            </td>
-          </tr>
-          <tr>
-            <td>6</td><td class="text-nowrap">4-room family apartment</td><td>Banja Luka</td><td class="text-nowrap">279.000 KM</td><td class="text-nowrap">105 m²</td><td>4</td>
-            <td><span class="badge badge-available">Available</span></td>
-            <td class="text-end text-nowrap">
-              <button type="button" class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#apartmentModal" title="Edit"><i class="bi bi-pencil"></i></button>
-              <button type="button" class="btn btn-sm btn-outline-danger" title="Delete"><i class="bi bi-trash"></i></button>
-            </td>
-          </tr>
-          <tr>
-            <td>7</td><td class="text-nowrap">1-room apartment, Zenica</td><td>Zenica</td><td class="text-nowrap">89.000 KM</td><td class="text-nowrap">41 m²</td><td>1</td>
-            <td><span class="badge badge-sold">Sold</span></td>
-            <td class="text-end text-nowrap">
-              <button type="button" class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#apartmentModal" title="Edit"><i class="bi bi-pencil"></i></button>
-              <button type="button" class="btn btn-sm btn-outline-danger" title="Delete"><i class="bi bi-trash"></i></button>
-            </td>
-          </tr>
-          <tr>
-            <td>8</td><td class="text-nowrap">3-room apartment, Ilidža</td><td>Sarajevo</td><td class="text-nowrap">239.000 KM</td><td class="text-nowrap">78 m²</td><td>3</td>
-            <td><span class="badge badge-reserved">Reserved</span></td>
-            <td class="text-end text-nowrap">
-              <button type="button" class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#apartmentModal" title="Edit"><i class="bi bi-pencil"></i></button>
-              <button type="button" class="btn btn-sm btn-outline-danger" title="Delete"><i class="bi bi-trash"></i></button>
-            </td>
-          </tr>
-        </tbody>
+        <tbody id="apartmentList"></tbody>
       </table>
     </div>
   </div>
+  <p class="small text-muted mt-2"><i class="bi bi-info-circle me-1"></i>When an apartment is saved, its location is found from the
+    address with OpenStreetMap Nominatim. Deleting an apartment also deletes its images, inquiries and favorites.</p>
 </div>
 
-<!-- Add / edit apartment modal (same form is used for both) -->
+<!-- Add / edit apartment modal: one form for both (a hidden id means edit) -->
 <div class="modal" id="apartmentModal" tabindex="-1" aria-labelledby="apartmentModalLabel" aria-hidden="true">
   <div class="modal-dialog modal-lg modal-dialog-scrollable">
-    <div class="modal-content">
-      <form onsubmit="return false">
-        <div class="modal-header">
-          <h2 class="modal-title h5" id="apartmentModalLabel">Add / edit apartment</h2>
-          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-        </div>
-        <div class="modal-body">
-          <div class="row g-3">
-            <div class="col-12">
-              <label for="aptTitle" class="form-label small fw-semibold">Title</label>
-              <input type="text" id="aptTitle" class="form-control" placeholder="2-room apartment, Grbavica" required>
-            </div>
-            <div class="col-md-6">
-              <label for="aptCity" class="form-label small fw-semibold">City</label>
-              <select id="aptCity" class="form-select" required>
-                <option>Sarajevo</option>
-                <option>Mostar</option>
-                <option>Tuzla</option>
-                <option>Banja Luka</option>
-                <option>Zenica</option>
-              </select>
-            </div>
-            <div class="col-md-6">
-              <label for="aptAddress" class="form-label small fw-semibold">Address</label>
-              <input type="text" id="aptAddress" class="form-control" placeholder="Zagrebačka 12" required>
-              <div class="form-text">Used to find the location on the map.</div>
-            </div>
-            <div class="col-6 col-md-4">
-              <label for="aptPrice" class="form-label small fw-semibold">Price (KM)</label>
-              <input type="number" id="aptPrice" class="form-control" min="0" step="1000" required>
-            </div>
-            <div class="col-6 col-md-4">
-              <label for="aptArea" class="form-label small fw-semibold">Area (m²)</label>
-              <input type="number" id="aptArea" class="form-control" min="0" step="0.1" required>
-            </div>
-            <div class="col-6 col-md-4">
-              <label for="aptRooms" class="form-label small fw-semibold">Rooms</label>
-              <input type="number" id="aptRooms" class="form-control" min="1" required>
-            </div>
-            <div class="col-6 col-md-4">
-              <label for="aptFloor" class="form-label small fw-semibold">Floor</label>
-              <input type="number" id="aptFloor" class="form-control">
-            </div>
-            <div class="col-6 col-md-4">
-              <label for="aptYear" class="form-label small fw-semibold">Year built</label>
-              <input type="number" id="aptYear" class="form-control" min="1900" max="2100">
-            </div>
-            <div class="col-6 col-md-4">
-              <label for="aptStatus" class="form-label small fw-semibold">Status</label>
-              <select id="aptStatus" class="form-select">
-                <option value="available">Available</option>
-                <option value="reserved">Reserved</option>
-                <option value="sold">Sold</option>
-              </select>
-            </div>
-            <div class="col-12">
-              <label for="aptDescription" class="form-label small fw-semibold">Description</label>
-              <textarea id="aptDescription" class="form-control" rows="4"></textarea>
-            </div>
-            <div class="col-12">
-              <label for="aptImages" class="form-label small fw-semibold">Image URLs <span class="text-muted fw-normal">(one per line, first is the main image)</span></label>
-              <textarea id="aptImages" class="form-control" rows="3" placeholder="assets/img/apartment-1.jpg"></textarea>
-            </div>
+    <form id="apartmentForm" class="modal-content">
+      <div class="modal-header">
+        <h2 class="modal-title h5" id="apartmentModalLabel">Add apartment</h2>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="formId">
+        <div class="row g-3">
+          <div class="col-12">
+            <label for="formTitle" class="form-label small fw-semibold">Title</label>
+            <input type="text" id="formTitle" class="form-control" maxlength="150" placeholder="2-room apartment, Grbavica" required>
+          </div>
+          <div class="col-sm-6">
+            <label for="formCity" class="form-label small fw-semibold">City</label>
+            <select id="formCity" class="form-select" required>
+              <option value="">Choose a city</option>
+              <!-- the cities are added from GET /cities -->
+            </select>
+          </div>
+          <div class="col-sm-6">
+            <label for="formAddress" class="form-label small fw-semibold">Address</label>
+            <input type="text" id="formAddress" class="form-control" maxlength="255" placeholder="Zagrebačka 12" required>
+          </div>
+          <!-- External API: check where Nominatim puts the address before saving -->
+          <div class="col-12">
+            <button type="button" id="findOnMapButton" class="btn btn-sm btn-outline-primary"><i class="bi bi-geo-alt me-1"></i>Find on map</button>
+            <span id="geoResult" class="small text-muted ms-2"></span>
+            <div id="geoMap" class="geo-map mt-2 d-none"></div>
+          </div>
+          <div class="col-sm-4">
+            <label for="formPrice" class="form-label small fw-semibold">Price (KM)</label>
+            <input type="number" id="formPrice" class="form-control" min="0.01" step="0.01" required>
+          </div>
+          <div class="col-sm-4">
+            <label for="formArea" class="form-label small fw-semibold">Area (m²)</label>
+            <input type="number" id="formArea" class="form-control" min="0.01" step="0.01" required>
+          </div>
+          <div class="col-sm-4">
+            <label for="formRooms" class="form-label small fw-semibold">Rooms</label>
+            <input type="number" id="formRooms" class="form-control" min="1" max="20" required>
+          </div>
+          <div class="col-sm-4">
+            <label for="formFloor" class="form-label small fw-semibold">Floor <span class="text-muted fw-normal">(optional)</span></label>
+            <input type="number" id="formFloor" class="form-control" min="-2" max="100">
+          </div>
+          <div class="col-sm-4">
+            <label for="formYear" class="form-label small fw-semibold">Year built <span class="text-muted fw-normal">(optional)</span></label>
+            <input type="number" id="formYear" class="form-control" min="1900" max="2100">
+          </div>
+          <div class="col-sm-4">
+            <label for="formStatus" class="form-label small fw-semibold">Status</label>
+            <select id="formStatus" class="form-select">
+              <option value="available">Available</option>
+              <option value="reserved">Reserved</option>
+              <option value="sold">Sold</option>
+            </select>
+          </div>
+          <div class="col-12">
+            <label for="formDescription" class="form-label small fw-semibold">Description <span class="text-muted fw-normal">(optional)</span></label>
+            <textarea id="formDescription" class="form-control" rows="4" maxlength="5000"></textarea>
           </div>
         </div>
-        <div class="modal-footer">
-          <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
-          <button type="submit" class="btn btn-primary">Save apartment</button>
-        </div>
-      </form>
+        <div id="apartmentError" class="alert alert-danger small py-2 mt-3 mb-0 d-none" role="alert"></div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+        <button type="submit" id="apartmentSaveButton" class="btn btn-primary">Save apartment</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Images of one apartment -->
+<div class="modal" id="imagesModal" tabindex="-1" aria-labelledby="imagesModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-lg modal-dialog-scrollable">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2 class="modal-title h5" id="imagesModalLabel">Images – <span id="imagesTitle"></span></h2>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <p id="imageEmpty" class="text-muted small d-none">This apartment has no images yet.</p>
+        <ul id="imageList" class="list-group mb-3"></ul>
+        <form id="imageForm" class="d-flex gap-2">
+          <input type="text" id="imageUrl" class="form-control" maxlength="255" placeholder="assets/img/apartments/1-3.jpg or https://..." aria-label="Image address" required>
+          <button type="submit" class="btn btn-primary text-nowrap"><i class="bi bi-plus-lg me-1"></i>Add image</button>
+        </form>
+        <div class="form-text">A .jpg, .png or .webp file. The first image becomes the main image.</div>
+        <div id="imageError" class="alert alert-danger small py-2 mt-3 mb-0 d-none" role="alert"></div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Close</button>
+      </div>
     </div>
   </div>
 </div>

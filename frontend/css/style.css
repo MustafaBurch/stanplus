@@ -309,3 +309,19 @@ body {
   border-radius: .75rem;
 }
 .text-prewrap { white-space: pre-line; }   /* keeps the line breaks of a description or a message */
+
+/* Admin apartment form: the "Find on map" preview, and image thumbnails in the images modal */
+.geo-map {
+  position: relative;
+  z-index: 0;
+  height: 220px;
+  border-radius: .5rem;
+}
+.image-thumb {
+  position: relative;
+  flex-shrink: 0;
+  width: 80px;
+  border-radius: .375rem;
+  overflow: hidden;
+}
+.image-thumb .img-placeholder { font-size: 1.25rem; }
