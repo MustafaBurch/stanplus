@@ -103,13 +103,13 @@ class OpenApiSetup
 
 // ===== Inquiries =====
 
-#[OA\Schema(schema: 'InquiryInput', required: ['user_id', 'apartment_id', 'message'], properties: [
-    new OA\Property(property: 'user_id', type: 'integer', example: 3),
+#[OA\Schema(schema: 'InquiryInput', description: 'The sender (user_id) is not sent: it comes from the token.', required: ['apartment_id', 'message'], properties: [
     new OA\Property(property: 'apartment_id', type: 'integer', example: 2),
     new OA\Property(property: 'message', type: 'string', minLength: 10, maxLength: 2000, example: 'Is a parking space included in the price?'),
 ])]
 #[OA\Schema(schema: 'Inquiry', allOf: [new OA\Schema(ref: '#/components/schemas/InquiryInput')], properties: [
     new OA\Property(property: 'id', type: 'integer', example: 4),
+    new OA\Property(property: 'user_id', type: 'integer', example: 3),
     new OA\Property(property: 'admin_reply', type: 'string', nullable: true, example: 'Yes, one parking space per apartment.'),
     new OA\Property(property: 'status', type: 'string', enum: ['new', 'answered', 'closed'], example: 'answered'),
     new OA\Property(property: 'created_at', type: 'string', example: '2026-10-05 17:40:00'),
@@ -125,12 +125,12 @@ class OpenApiSetup
 
 // ===== Favorites =====
 
-#[OA\Schema(schema: 'FavoriteInput', required: ['user_id', 'apartment_id'], properties: [
-    new OA\Property(property: 'user_id', type: 'integer', example: 3),
+#[OA\Schema(schema: 'FavoriteInput', description: 'The user (user_id) is not sent: it comes from the token.', required: ['apartment_id'], properties: [
     new OA\Property(property: 'apartment_id', type: 'integer', example: 2),
 ])]
 #[OA\Schema(schema: 'Favorite', allOf: [new OA\Schema(ref: '#/components/schemas/FavoriteInput')], properties: [
     new OA\Property(property: 'id', type: 'integer', example: 1),
+    new OA\Property(property: 'user_id', type: 'integer', example: 3),
     new OA\Property(property: 'created_at', type: 'string', example: '2026-10-01 10:00:00'),
 ])]
 #[OA\Schema(schema: 'FavoriteApartment', description: 'A saved apartment: "id" is the apartment id, "favorite_id" the favorite\'s own id.',

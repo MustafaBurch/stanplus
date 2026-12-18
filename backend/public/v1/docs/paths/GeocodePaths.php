@@ -5,7 +5,7 @@ use OpenApi\Attributes as OA;
 
 class GeocodePaths
 {
-    #[OA\Get(path: '/geocode', tags: ['geocoding'],
+    #[OA\Get(path: '/geocode', tags: ['geocoding'], security: [['bearerAuth' => []]],
         summary: 'Find the location of an address with OpenStreetMap Nominatim',
         description: 'The backend calls Nominatim (5 s timeout) and returns only the coordinates and the full address. '
             . 'If Nominatim is slow or down, the answer is 503 and the rest of the API keeps working.',
@@ -20,6 +20,8 @@ class GeocodePaths
                 content: new OA\JsonContent(ref: '#/components/schemas/Error')),
             new OA\Response(response: 503, description: 'Nominatim is not available (timeout or error)',
                 content: new OA\JsonContent(ref: '#/components/schemas/Error')),
+            new OA\Response(response: 401, ref: '#/components/responses/Unauthorized'),
+            new OA\Response(response: 403, ref: '#/components/responses/Forbidden'),
         ])]
     public function getGeocode() {}
 }
