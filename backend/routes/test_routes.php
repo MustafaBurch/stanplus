@@ -55,6 +55,21 @@ $r = request("PATCH", "/backend/cities/1");
 check("a known URL with a wrong method -> 405 as JSON",
     $r["status"] === 405 && $r["body"] === ["error" => "This method is not allowed for this endpoint."]);
 
+echo "Logging\n";
+
+// The last line that was written to a log file (backend/logs/info.log or error.log)
+function last_log_line($file)
+{
+    $lines = @file(__DIR__ . "/../logs/$file", FILE_IGNORE_NEW_LINES) ?: [];
+    return end($lines) ?: "";
+}
+
+request("GET", "/backend/cities?log_test=1");
+check("a request writes one info.log line with method, URL, status, user and time",
+    preg_match('~^\[\d{4}-\d\d-\d\d \d\d:\d\d:\d\d\] INFO GET /cities\?log_test=1 200 user=- role=guest \d+ms$~', last_log_line("info.log")) === 1);
+request("GET", "/backend/no-such-endpoint");
+check("a 404 is logged in info.log too", str_contains(last_log_line("info.log"), "GET /no-such-endpoint 404 user=- role=guest"));
+
 echo "Swagger\n";
 $swagger = request("GET", "/backend/public/v1/docs/swagger.php");
 $doc = $swagger["body"];

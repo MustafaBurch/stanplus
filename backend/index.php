@@ -3,11 +3,19 @@
 
 require __DIR__ . '/vendor/autoload.php';
 require_once __DIR__ . '/utils/exceptions.php';
+require_once __DIR__ . '/utils/Logger.php';
+require_once __DIR__ . '/middleware/RequestLogMiddleware.php';
 
 // PHP errors go to the error log, never into a JSON answer
 ini_set('display_errors', '0');
 ini_set('log_errors', '1');
 ini_set('error_log', __DIR__ . '/logs/error.log');
+date_default_timezone_set('Europe/Sarajevo');   // the time in the log lines
+
+// ===== Middleware =====
+
+// Request logging: after every answer (also errors and 404), one line in info.log
+Flight::onEvent('flight.response.sent', [new RequestLogMiddleware(), 'log']);
 
 // ===== Services: one object per request, used in routes as Flight::<name>() =====
 
@@ -35,15 +43,20 @@ require_once __DIR__ . '/routes/apartment_image_routes.php';
 require_once __DIR__ . '/routes/inquiry_routes.php';
 require_once __DIR__ . '/routes/favorite_routes.php';
 
-// ===== Error handling: every exception becomes {"error": "..."} with the right status =====
+// ===== Error handling middleware: every exception becomes {"error": "..."} with the right status =====
 
 Flight::map('error', function (Throwable $e) {
     $status = $e instanceof HttpException ? $e->get_status() : 500;
     // A 500 is our bug or a database problem: the client gets a generic message,
-    // the details (message, file, line) go only to the error log.
+    // the details (class, message, file, line) go only to the error log.
     $message = $status === 500 ? 'Something went wrong on the server.' : $e->getMessage();
     if ($status === 500) {
-        error_log($e);
+        $where = basename($e->getFile()) . ":" . $e->getLine();
+        Logger::error(Logger::request_summary(500) . " " . get_class($e) . ": " . $e->getMessage() . " ($where)");
+    }
+    // A rejected request (no or bad token, wrong role, another user's data)
+    if ($status === 401 || $status === 403) {
+        Logger::error(Logger::request_summary($status) . " " . $message);
     }
 
     Flight::response()->clearBody()->status($status)->header('Content-Type', 'application/json')

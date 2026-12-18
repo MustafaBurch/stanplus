@@ -8,8 +8,11 @@ if (php_sapi_name() !== 'cli') {
     exit("Run this file from the terminal.\n");   // never from the browser
 }
 
-// Log to the same file as the web app (index.php), not to the terminal
-ini_set('error_log', __DIR__ . '/../logs/error.log');
+require_once __DIR__ . '/../utils/Logger.php';
+
+// The test writes its log lines to a temporary folder, so the real logs only show real requests
+Logger::$folder = sys_get_temp_dir();
+ini_set('error_log', sys_get_temp_dir() . '/stanplus-php-error.log');
 
 require_once __DIR__ . '/CityService.php';
 require_once __DIR__ . '/UserService.php';
@@ -134,11 +137,10 @@ $apartments->delete($apartment["id"]);
 check("delete() removes the apartment", error_status(fn() => $apartments->get_by_id($apartment["id"])) === 404);
 
 echo "NominatimService\n";
-$log = __DIR__ . "/../logs/error.log";
-$log_size = file_exists($log) ? filesize($log) : 0;
 check("Nominatim unreachable -> 503", error_status(fn() => $offline->geocode("Zagrebačka 12", "Sarajevo")) === 503);
-clearstatcache();
-check("the failure is written to error.log", file_exists($log) && filesize($log) > $log_size);
+$error_log = file(sys_get_temp_dir() . "/error.log", FILE_IGNORE_NEW_LINES);
+check("the failure is in error.log with the real reason and the address",
+    str_contains(end($error_log), "ERROR Nominatim: no answer") && str_contains(end($error_log), "Zagrebačka 12, Sarajevo"));
 
 $with_map = new ApartmentService(new ApartmentDao(), new CityDao(), new FakeNominatim());
 $apartment = $with_map->add($valid);   // $valid from the ApartmentService section
