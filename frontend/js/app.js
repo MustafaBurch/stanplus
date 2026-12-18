@@ -15,6 +15,9 @@ const PAGES = {
   'profile': ProfilePage,
   'favorites': FavoritesPage,
   'inquiries': InquiriesPage,
+  'admin-dashboard': AdminDashboardPage,
+  'admin-cities': AdminCitiesPage,
+  'admin-users': AdminUsersPage,
   'login': LoginPage,
   'register': RegisterPage
 };
@@ -70,6 +73,8 @@ async function loadView() {
 
     // If a modal is still open (e.g. user pressed "Back"), close it first,
     // otherwise its dark backdrop would stay on the new page.
+    // Our modals have no "fade" class: without the animation, hide() closes them at once,
+    // even if the modal was opened a moment ago (during an animation Bootstrap ignores hide()).
     document.querySelectorAll('.modal.show').forEach(modal => bootstrap.Modal.getInstance(modal).hide());
 
     app.innerHTML = await response.text();
