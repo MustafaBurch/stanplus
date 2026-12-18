@@ -12,6 +12,9 @@ const PAGES = {
   'home': HomePage,
   'apartments': ApartmentsPage,
   'apartment': ApartmentPage,
+  'profile': ProfilePage,
+  'favorites': FavoritesPage,
+  'inquiries': InquiriesPage,
   'login': LoginPage,
   'register': RegisterPage
 };

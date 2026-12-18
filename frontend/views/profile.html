@@ -1,4 +1,4 @@
-<!-- User: profile -->
+<!-- User: profile (#profile), filled by js/pages/profile-page.js -->
 <div class="page-header">
   <div class="container">
     <h1>My profile</h1>
@@ -12,15 +12,15 @@
     <div class="col-lg-4">
       <div class="card shadow-soft p-4 text-center h-100">
         <div class="feature-icon mx-auto"><i class="bi bi-person"></i></div>
-        <h2 class="h5 mb-0">Amra Hodžić</h2>
-        <p class="small text-muted">amra.hodzic@example.com</p>
+        <h2 id="profName" class="h5 mb-0"></h2>
+        <p id="profEmailText" class="small text-muted"></p>
         <div class="d-flex justify-content-center gap-2 mb-3">
-          <span class="badge text-bg-light border">User</span>
-          <span class="badge text-bg-light border">Member since 03.2026</span>
+          <span id="profRole" class="badge text-bg-light border"></span>
+          <span id="profSince" class="badge text-bg-light border"></span>
         </div>
         <div class="d-grid gap-2">
-          <a href="#favorites" class="btn btn-outline-primary btn-sm"><i class="bi bi-heart me-1"></i>3 favorites</a>
-          <a href="#inquiries" class="btn btn-outline-primary btn-sm"><i class="bi bi-envelope me-1"></i>3 inquiries</a>
+          <a href="#favorites" class="btn btn-outline-primary btn-sm"><i class="bi bi-heart me-1"></i><span id="profFavoriteCount">…</span></a>
+          <a href="#inquiries" class="btn btn-outline-primary btn-sm"><i class="bi bi-envelope me-1"></i><span id="profInquiryCount">…</span></a>
         </div>
       </div>
     </div>
@@ -29,23 +29,26 @@
       <!-- Personal data -->
       <div class="card shadow-soft p-4 mb-4">
         <h2 class="h5 section-title mb-3">Personal information</h2>
-        <form onsubmit="return false">
+        <form id="profileForm">
           <div class="row g-3">
             <div class="col-sm-6">
               <label for="profFirstName" class="form-label small fw-semibold">First name</label>
-              <input type="text" id="profFirstName" class="form-control" value="Amra">
+              <input type="text" id="profFirstName" class="form-control" maxlength="50" required>
             </div>
             <div class="col-sm-6">
               <label for="profLastName" class="form-label small fw-semibold">Last name</label>
-              <input type="text" id="profLastName" class="form-control" value="Hodžić">
+              <input type="text" id="profLastName" class="form-control" maxlength="50" required>
             </div>
             <div class="col-sm-6">
               <label for="profEmail" class="form-label small fw-semibold">Email</label>
-              <input type="email" id="profEmail" class="form-control" value="amra.hodzic@example.com">
+              <input type="email" id="profEmail" class="form-control" required>
             </div>
             <div class="col-sm-6">
-              <label for="profPhone" class="form-label small fw-semibold">Phone</label>
-              <input type="tel" id="profPhone" class="form-control" value="+387 61 234 567">
+              <label for="profPhone" class="form-label small fw-semibold">Phone <span class="text-muted fw-normal">(optional)</span></label>
+              <input type="tel" id="profPhone" class="form-control" maxlength="30">
+            </div>
+            <div class="col-12">
+              <div id="profileError" class="alert alert-danger small py-2 mb-0 d-none" role="alert"></div>
             </div>
             <div class="col-12">
               <button type="submit" class="btn btn-primary">Save changes</button>
@@ -57,19 +60,22 @@
       <!-- Password -->
       <div class="card shadow-soft p-4">
         <h2 class="h5 section-title mb-3">Change password</h2>
-        <form onsubmit="return false">
+        <form id="passwordForm">
           <div class="row g-3">
             <div class="col-12">
               <label for="profOldPassword" class="form-label small fw-semibold">Current password</label>
-              <input type="password" id="profOldPassword" class="form-control">
+              <input type="password" id="profOldPassword" class="form-control" required>
             </div>
             <div class="col-sm-6">
               <label for="profNewPassword" class="form-label small fw-semibold">New password</label>
-              <input type="password" id="profNewPassword" class="form-control" minlength="8">
+              <input type="password" id="profNewPassword" class="form-control" minlength="8" required>
             </div>
             <div class="col-sm-6">
               <label for="profNewPassword2" class="form-label small fw-semibold">Repeat new password</label>
-              <input type="password" id="profNewPassword2" class="form-control" minlength="8">
+              <input type="password" id="profNewPassword2" class="form-control" minlength="8" required>
+            </div>
+            <div class="col-12">
+              <div id="passwordError" class="alert alert-danger small py-2 mb-0 d-none" role="alert"></div>
             </div>
             <div class="col-12">
               <button type="submit" class="btn btn-outline-primary">Change password</button>

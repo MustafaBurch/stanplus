@@ -43,10 +43,13 @@ const RestClient = {
     const message = (xhr.responseJSON && xhr.responseJSON.error) || 'Something went wrong. Please try again.';
 
     if (xhr.status === 401 && url !== 'auth/login') {
-      // The token is missing, broken or expired: forget it and ask for a new login
+      // The token is missing, broken or expired: forget it and ask for a new login.
+      // A page can send several requests at once; only the first 401 (token still there) shows the message.
+      if (Auth.getToken()) {
+        Utils.toast('Your session has expired. Please log in again.', 'warning');
+      }
       Auth.logout();
       location.hash = '#login';
-      Utils.toast('Your session has expired. Please log in again.', 'warning');
     } else if (xhr.status === 403) {
       Utils.toast('You do not have permission to do this.', 'danger');
     } else if (xhr.status === 0) {

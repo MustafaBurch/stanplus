@@ -1,4 +1,4 @@
-<!-- User: my inquiries and their status -->
+<!-- User: my inquiries (#inquiries), filled by js/pages/inquiries-page.js -->
 <div class="page-header">
   <div class="container">
     <h1>My inquiries</h1>
@@ -7,9 +7,14 @@
 </div>
 
 <div class="container">
-  <div class="card shadow-soft">
+  <div id="inquiryEmpty" class="card shadow-soft p-5 text-center d-none">
+    <p class="text-muted mb-3">You haven't sent any inquiries yet.</p>
+    <div><a href="#apartments" class="btn btn-primary">Browse apartments</a></div>
+  </div>
+
+  <div id="inquiryTable" class="card shadow-soft">
     <div class="table-responsive">
-      <table class="table table-hover mb-0">
+      <table class="table table-hover align-middle mb-0">
         <thead>
           <tr>
             <th>Apartment</th>
@@ -17,32 +22,33 @@
             <th>Message</th>
             <th>Status</th>
             <th>Reply from StanPlus</th>
+            <th><span class="visually-hidden">Actions</span></th>
           </tr>
         </thead>
-        <tbody>
-          <tr>
-            <td><a href="#apartment">2-room apartment, Grbavica</a><div class="small text-muted">Sarajevo</div></td>
-            <td class="text-nowrap">10.10.2026</td>
-            <td class="td-wide">Is it possible to schedule a viewing this Saturday?</td>
-            <td><span class="badge badge-new">New</span></td>
-            <td class="td-wide text-muted small">Waiting for reply</td>
-          </tr>
-          <tr>
-            <td><a href="#apartment">3-room apartment with river view</a><div class="small text-muted">Mostar</div></td>
-            <td class="text-nowrap">02.10.2026</td>
-            <td class="td-wide">Does the price include a parking space?</td>
-            <td><span class="badge badge-answered">Answered</span></td>
-            <td class="td-wide small">Yes, one parking space in the garage is included in the price.</td>
-          </tr>
-          <tr>
-            <td><a href="#apartment">3-room apartment, Ilidža</a><div class="small text-muted">Sarajevo</div></td>
-            <td class="text-nowrap">15.09.2026</td>
-            <td class="td-wide">Can I pay in instalments?</td>
-            <td><span class="badge badge-closed">Closed</span></td>
-            <td class="td-wide small">We offer payment in up to 3 instalments during construction. The apartment is now reserved.</td>
-          </tr>
-        </tbody>
+        <tbody id="inquiryList"></tbody>
       </table>
     </div>
+  </div>
+</div>
+
+<!-- Edit a message (only while the inquiry is new) -->
+<div class="modal fade" id="editInquiryModal" tabindex="-1" aria-labelledby="editInquiryTitle" aria-hidden="true">
+  <div class="modal-dialog">
+    <form id="editInquiryForm" class="modal-content">
+      <div class="modal-header">
+        <h2 class="modal-title h5" id="editInquiryTitle">Edit inquiry</h2>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <p class="small text-muted">You can change the message until StanPlus answers it.</p>
+        <label for="editMessage" class="form-label small fw-semibold">Message</label>
+        <textarea id="editMessage" class="form-control" rows="5" minlength="10" maxlength="2000" required></textarea>
+        <div id="editInquiryError" class="alert alert-danger small py-2 mt-3 mb-0 d-none" role="alert"></div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+        <button type="submit" class="btn btn-primary">Save</button>
+      </div>
+    </form>
   </div>
 </div>
