@@ -37,7 +37,7 @@
           <div class="card shadow-soft p-3"><div class="fs-2 fw-bold text-navy">1.200+</div><div class="text-muted small">apartments sold</div></div>
         </div>
         <div class="col-6">
-          <div class="card shadow-soft p-3"><div class="fs-2 fw-bold text-navy">5</div><div class="text-muted small">cities</div></div>
+          <div class="card shadow-soft p-3"><div id="statCities" class="fs-2 fw-bold text-navy">–</div><div class="text-muted small">cities</div></div>
         </div>
         <div class="col-6">
           <div class="card shadow-soft p-3"><div class="fs-2 fw-bold text-navy">32</div><div class="text-muted small">completed buildings</div></div>
@@ -54,63 +54,9 @@
     <a href="#apartments" class="btn btn-link px-0">See all apartments <i class="bi bi-arrow-right"></i></a>
   </div>
 
-  <div class="row g-4">
-    <div class="col-sm-6 col-lg-4">
-      <div class="card apartment-card h-100">
-        <div class="card-img-wrap">
-          <a href="#apartment"><div class="img-placeholder"><i class="bi bi-building"></i></div></a>
-          <span class="badge badge-available status-tag">Available</span>
-          <span class="price-tag">189.000 KM</span>
-        </div>
-        <div class="card-body">
-          <h5 class="card-title"><a href="#apartment">2-room apartment, Grbavica</a></h5>
-          <p class="text-muted small mb-3"><i class="bi bi-geo-alt"></i> Zagrebačka 12, Sarajevo</p>
-          <div class="apartment-specs">
-            <span><i class="bi bi-arrows-fullscreen"></i> 62 m²</span>
-            <span><i class="bi bi-door-open"></i> 2 rooms</span>
-            <span><i class="bi bi-layers"></i> Floor 3</span>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <div class="col-sm-6 col-lg-4">
-      <div class="card apartment-card h-100">
-        <div class="card-img-wrap">
-          <a href="#apartment"><div class="img-placeholder ph-3"><i class="bi bi-building"></i></div></a>
-          <span class="badge badge-available status-tag">Available</span>
-          <span class="price-tag">215.000 KM</span>
-        </div>
-        <div class="card-body">
-          <h5 class="card-title"><a href="#apartment">3-room apartment with river view</a></h5>
-          <p class="text-muted small mb-3"><i class="bi bi-geo-alt"></i> Bulevar 20, Mostar</p>
-          <div class="apartment-specs">
-            <span><i class="bi bi-arrows-fullscreen"></i> 71 m²</span>
-            <span><i class="bi bi-door-open"></i> 3 rooms</span>
-            <span><i class="bi bi-layers"></i> Floor 4</span>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <div class="col-sm-6 col-lg-4">
-      <div class="card apartment-card h-100">
-        <div class="card-img-wrap">
-          <a href="#apartment"><div class="img-placeholder ph-4"><i class="bi bi-building"></i></div></a>
-          <span class="badge badge-available status-tag">Available</span>
-          <span class="price-tag">279.000 KM</span>
-        </div>
-        <div class="card-body">
-          <h5 class="card-title"><a href="#apartment">4-room family apartment</a></h5>
-          <p class="text-muted small mb-3"><i class="bi bi-geo-alt"></i> Kralja Petra I 70, Banja Luka</p>
-          <div class="apartment-specs">
-            <span><i class="bi bi-arrows-fullscreen"></i> 105 m²</span>
-            <span><i class="bi bi-door-open"></i> 4 rooms</span>
-            <span><i class="bi bi-layers"></i> Floor 6</span>
-          </div>
-        </div>
-      </div>
-    </div>
+  <!-- Filled by js/pages/home-page.js (GET /apartments/featured) -->
+  <div id="featuredList" class="row g-4">
+    <div class="col-12 text-center text-muted py-4"><span class="spinner-border spinner-border-sm me-2"></span>Loading apartments…</div>
   </div>
 </section>
 

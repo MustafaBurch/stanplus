@@ -291,10 +291,21 @@ body {
 
 /* ===== Photos over the placeholder (Milestone 4) ===== */
 /* The real photo covers the grey placeholder; if the file is missing, the <img> removes itself */
-.apartment-card .card-photo {
+.gallery-thumb { position: relative; }
+.apartment-card .card-photo,
+.cover-photo {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
 }
+
+/* Leaflet map on the apartment page (position + z-index keep the map's layers under the navbar) */
+.map-box {
+  position: relative;
+  z-index: 0;
+  height: 320px;
+  border-radius: .75rem;
+}
+.text-prewrap { white-space: pre-line; }   /* keeps the line breaks of a description or a message */

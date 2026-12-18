@@ -9,6 +9,9 @@ const navMenu = document.getElementById('mainNav'); // collapsible part of the n
 // Route name -> page object. After the view's HTML is in place, the router calls page.init(params),
 // which loads the page's data. Pages without data (about, contact, 404, 403) are not listed.
 const PAGES = {
+  'home': HomePage,
+  'apartments': ApartmentsPage,
+  'apartment': ApartmentPage,
   'login': LoginPage,
   'register': RegisterPage
 };

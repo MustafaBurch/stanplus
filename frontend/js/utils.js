@@ -66,8 +66,8 @@ const Utils = {
             <p class="text-muted small mb-3"><i class="bi bi-geo-alt"></i> ${Utils.escape(a.address)}, ${Utils.escape(a.city_name)}</p>
             <div class="apartment-specs">
               <span><i class="bi bi-arrows-fullscreen"></i> ${Number(a.area_m2)} m²</span>
-              <span><i class="bi bi-door-open"></i> ${Number(a.rooms)} rooms</span>
-              <span><i class="bi bi-layers"></i> Floor ${Number(a.floor)}</span>
+              <span><i class="bi bi-door-open"></i> ${Number(a.rooms)} ${a.rooms == 1 ? 'room' : 'rooms'}</span>
+              ${a.floor !== null ? `<span><i class="bi bi-layers"></i> Floor ${Number(a.floor)}</span>` : ''}
             </div>
           </div>
           ${footerHtml}
