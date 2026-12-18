@@ -288,3 +288,13 @@ body {
   /* Action buttons in admin tables stay on one line */
   .table .btn-sm { padding: .2rem .45rem; }
 }
+
+/* ===== Photos over the placeholder (Milestone 4) ===== */
+/* The real photo covers the grey placeholder; if the file is missing, the <img> removes itself */
+.apartment-card .card-photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
