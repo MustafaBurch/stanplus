@@ -60,9 +60,13 @@ class InquiryService extends BaseService
         return $this->update($id, $data);
     }
 
+    // A user deletes their inquiry only until the company answers it; an admin may delete any
     public function delete_for_user($id, $user)
     {
-        $this->get_by_id_for_user($id, $user);
+        $inquiry = $this->get_by_id_for_user($id, $user);
+        if ($user["role"] !== "admin" && $inquiry["status"] !== "new") {
+            throw new ValidationException("Only a new inquiry can be deleted.");
+        }
         $this->delete($id);
     }
 

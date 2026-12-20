@@ -22,7 +22,7 @@ const RegisterPage = {
         Auth.saveToken(result.token);
         Utils.toast('Welcome, ' + result.user.first_name + '! Your account is ready.');
         location.hash = '#profile';
-      }, RegisterPage.showError);                   // e.g. "This email is already registered."
+      }, RegisterPage.showError);                   // e.g. "This email is already used."
     });
   },
 
