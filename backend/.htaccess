@@ -1,5 +1,10 @@
 # Apache: a URL that is not a real file or folder goes to index.php (FlightPHP picks the route)
 RewriteEngine On
+
+# Apache does not pass the "Authorization: Bearer <token>" header to PHP by default
+RewriteCond %{HTTP:Authorization} .
+RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+
 RewriteCond %{REQUEST_FILENAME} !-f
 RewriteCond %{REQUEST_FILENAME} !-d
 RewriteRule ^(.*)$ index.php [QSA,L]

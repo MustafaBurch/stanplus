@@ -24,6 +24,26 @@ class UserService extends BaseService
         return parent::update($id, $data);
     }
 
+    // "My profile": a user changes their own data, but never their role or password here
+    public function update_profile($id, $data)
+    {
+        return $this->update($id, $this->clean($data, ["first_name", "last_name", "email", "phone"]));
+    }
+
+    // "Change password": the current password must be right before a new one is saved
+    public function change_password($id, $data)
+    {
+        $user = $this->get_by_id($id);
+        $data = $this->clean($data, ["current_password", "new_password"]);
+        Validator::required($data, ["current_password", "new_password"]);
+        // get_by_email() is the one method that returns the hash
+        $hash = $this->dao->get_by_email($user["email"])["password_hash"];
+        if (!password_verify($data["current_password"], $hash)) {
+            throw new ValidationException("The current password is not correct.");
+        }
+        $this->update($id, ["password" => $data["new_password"]]);   // validated (8–72) and hashed as always
+    }
+
     public function delete($id)
     {
         $user = $this->get_by_id($id);

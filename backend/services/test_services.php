@@ -8,8 +8,12 @@ if (php_sapi_name() !== 'cli') {
     exit("Run this file from the terminal.\n");   // never from the browser
 }
 
-// Log to the same file as the web app (index.php), not to the terminal
-ini_set('error_log', __DIR__ . '/../logs/error.log');
+require __DIR__ . '/../vendor/autoload.php';   // Composer libraries (firebase/php-jwt)
+require_once __DIR__ . '/../utils/Logger.php';
+
+// The test writes its log lines to a temporary folder, so the real logs only show real requests
+Logger::$folder = sys_get_temp_dir();
+ini_set('error_log', sys_get_temp_dir() . '/stanplus-php-error.log');
 
 require_once __DIR__ . '/CityService.php';
 require_once __DIR__ . '/UserService.php';
@@ -18,6 +22,9 @@ require_once __DIR__ . '/NominatimService.php';
 require_once __DIR__ . '/ApartmentImageService.php';
 require_once __DIR__ . '/InquiryService.php';
 require_once __DIR__ . '/FavoriteService.php';
+require_once __DIR__ . '/AuthService.php';
+
+use Firebase\JWT\JWT;
 
 // No test may call the real Nominatim: an address where nothing listens, and a fake (as in lecture 4)
 $offline = new NominatimService("http://127.0.0.1:9", 2);
@@ -134,11 +141,10 @@ $apartments->delete($apartment["id"]);
 check("delete() removes the apartment", error_status(fn() => $apartments->get_by_id($apartment["id"])) === 404);
 
 echo "NominatimService\n";
-$log = __DIR__ . "/../logs/error.log";
-$log_size = file_exists($log) ? filesize($log) : 0;
 check("Nominatim unreachable -> 503", error_status(fn() => $offline->geocode("Zagrebačka 12", "Sarajevo")) === 503);
-clearstatcache();
-check("the failure is written to error.log", file_exists($log) && filesize($log) > $log_size);
+$error_log = file(sys_get_temp_dir() . "/error.log", FILE_IGNORE_NEW_LINES);
+check("the failure is in error.log with the real reason and the address",
+    str_contains(end($error_log), "ERROR Nominatim: no answer") && str_contains(end($error_log), "Zagrebačka 12, Sarajevo"));
 
 $with_map = new ApartmentService(new ApartmentDao(), new CityDao(), new FakeNominatim());
 $apartment = $with_map->add($valid);   // $valid from the ApartmentService section
@@ -154,6 +160,9 @@ check("find_location() needs an address", error_status(fn() => $with_map->find_l
 check("find_location() needs an existing city", error_status(fn() => $with_map->find_location("Titova 1", 999999)) === 400);
 check("find_location() returns the location", $with_map->find_location("Titova 1", 1)["display_name"] === "Titova 1, Sarajevo");
 check("find_location() while Nominatim is down -> 503", error_status(fn() => $without_map->find_location("Titova 1", 1)) === 503);
+$owned = $with_map->add_for_user($valid, ["id" => 1, "role" => "admin"]);
+check("add_for_user() sets created_by to the admin who saves it", $owned["created_by"] === 1);
+$with_map->delete($owned["id"]);
 $with_map->delete($apartment["id"]);
 $with_map->delete($saved["id"]);
 
@@ -179,36 +188,91 @@ check("set_primary() of a missing image -> 404", error_status(fn() => $images->s
 (new ApartmentDao())->delete($fixture["id"]);   // CASCADE removes the images
 
 echo "InquiryService\n";
-// Sample data: user 3 is Amra Hodžić, apartment 7 is sold
+// Sample data: user 3 is Amra Hodžić, 4 Kenan Begić, 1 Emir (admin); apartment 7 is sold; inquiry 1 is Lejla's (user 5).
+// The users as AuthMiddleware gives them to the routes (from the token):
+$amra = ["id" => 3, "role" => "user"];
+$kenan = ["id" => 4, "role" => "user"];
+$emir = ["id" => 1, "role" => "admin"];
 $inquiries = new InquiryService();
-$inquiry = $inquiries->add(["user_id" => 3, "apartment_id" => 1, "message" => "Is parking included?",
-    "status" => "closed", "admin_reply" => "x"]);
+$inquiry = $inquiries->add_for_user(["user_id" => 5, "apartment_id" => 1, "message" => "Is parking included?",
+    "status" => "closed", "admin_reply" => "x"], $amra);
 check("a new inquiry is 'new' without a reply, whatever the client sends",
     $inquiry["status"] === "new" && $inquiry["admin_reply"] === null && $inquiry["user_name"] === "Amra Hodžić");
+check("add_for_user() takes user_id from the user, not the body", $inquiry["user_id"] === 3);
 check("an inquiry about a sold apartment is refused",
-    error_status(fn() => $inquiries->add(["user_id" => 3, "apartment_id" => 7, "message" => "Is it still available?"])) === 400);
-check("a message under 10 characters is refused", error_status(fn() => $inquiries->add(["user_id" => 3, "apartment_id" => 1, "message" => "Hi"])) === 400);
-check("a missing user is refused", error_status(fn() => $inquiries->add(["user_id" => 999999, "apartment_id" => 1, "message" => "A real question"])) === 400);
+    error_status(fn() => $inquiries->add_for_user(["apartment_id" => 7, "message" => "Is it still available?"], $amra)) === 400);
+check("a message under 10 characters is refused",
+    error_status(fn() => $inquiries->add_for_user(["apartment_id" => 1, "message" => "Hi"], $amra)) === 400);
+check("a user that no longer exists is refused",
+    error_status(fn() => $inquiries->add_for_user(["apartment_id" => 1, "message" => "A real question"], ["id" => 999999, "role" => "user"])) === 400);
 check("the message can be edited while new",
-    $inquiries->update($inquiry["id"], ["message" => "Is parking included in the price?"])["message"] === "Is parking included in the price?");
+    $inquiries->update_for_user($inquiry["id"], ["message" => "Is parking included in the price?"], $amra)["message"] === "Is parking included in the price?");
+check("a user can't edit another user's inquiry -> 403",
+    error_status(fn() => $inquiries->update_for_user($inquiry["id"], ["message" => "Changed question"], $kenan)) === 403);
+check("a user can't read another user's inquiry (1 is Lejla's) -> 403", error_status(fn() => $inquiries->get_by_id_for_user(1, $amra)) === 403);
+check("an admin can read any inquiry", $inquiries->get_by_id_for_user(1, $emir)["id"] === 1);
+check("a user's list ignores another user_id", count($inquiries->get_all_for_user($kenan, 3)) === 1);
+check("an admin's list can be filtered by user", count($inquiries->get_all_for_user($emir, 3)) === 4);
+check("an admin's list without a filter has all inquiries", count($inquiries->get_all_for_user($emir)) === 7);
 check("a reply needs text", error_status(fn() => $inquiries->reply($inquiry["id"], ["admin_reply" => ""])) === 400);
 check("a reply can't set the status back to new", error_status(fn() => $inquiries->reply($inquiry["id"], ["admin_reply" => "Yes.", "status" => "new"])) === 400);
 check("reply() saves the answer as 'answered'", $inquiries->reply($inquiry["id"], ["admin_reply" => "Yes, it is."])["status"] === "answered");
-check("an answered inquiry can't be edited", error_status(fn() => $inquiries->update($inquiry["id"], ["message" => "Changed my question"])) === 400);
-check("get_all(3) has Amra's 4 inquiries", count($inquiries->get_all(3)) === 4);
+check("an answered inquiry can't be edited",
+    error_status(fn() => $inquiries->update_for_user($inquiry["id"], ["message" => "Changed my question"], $amra)) === 400);
 check("reply() to a missing inquiry -> 404", error_status(fn() => $inquiries->reply(999999, ["admin_reply" => "x"])) === 404);
-$inquiries->delete($inquiry["id"]);
+check("a user can't delete another user's inquiry -> 403", error_status(fn() => $inquiries->delete_for_user($inquiry["id"], $kenan)) === 403);
+$inquiries->delete_for_user($inquiry["id"], $amra);
+check("delete_for_user() deletes the own inquiry", count($inquiries->get_all(3)) === 3);
 
 echo "FavoriteService\n";
 $favorites = new FavoriteService();
-$favorite = $favorites->add(["user_id" => 3, "apartment_id" => 2]);
-check("add() saves a favorite", $favorite["id"] > 0);
+$favorite = $favorites->add_for_user(["user_id" => 5, "apartment_id" => 2], $amra);
+check("add_for_user() saves a favorite of the user, not of the body's user_id", $favorite["id"] > 0 && $favorite["user_id"] === 3);
 check("the same apartment twice is refused with a message, not a 500",
-    error_status(fn() => $favorites->add(["user_id" => 3, "apartment_id" => 1])) === 400);
-check("a missing apartment is refused", error_status(fn() => $favorites->add(["user_id" => 3, "apartment_id" => 999999])) === 400);
-check("get_all(3) returns Amra's 4 saved apartments", count($favorites->get_all(3)) === 4);
-$favorites->delete($favorite["id"]);
-check("delete() removes the favorite", count($favorites->get_all(3)) === 3);
+    error_status(fn() => $favorites->add_for_user(["apartment_id" => 1], $amra)) === 400);
+check("a missing apartment is refused", error_status(fn() => $favorites->add_for_user(["apartment_id" => 999999], $amra)) === 400);
+check("a user's list is always their own saved apartments", count($favorites->get_all_for_user($amra, 4)) === 4);
+check("a user can't read another user's favorite -> 403", error_status(fn() => $favorites->get_by_id_for_user($favorite["id"], $kenan)) === 403);
+check("a user can't delete another user's favorite -> 403", error_status(fn() => $favorites->delete_for_user($favorite["id"], $kenan)) === 403);
+$favorites->delete_for_user($favorite["id"], $amra);
+check("delete_for_user() removes the own favorite", count($favorites->get_all(3)) === 3);
+
+echo "AuthService\n";
+$auth = new AuthService();
+$result = $auth->register(["first_name" => "Auth", "last_name" => "Test", "email" => "auth.test@example.com",
+    "password" => "Secret123", "role" => "admin"]);
+check("register() ignores the role and returns a token", $result["user"]["role"] === "user" && is_string($result["token"]));
+check("register() never returns password_hash", !array_key_exists("password_hash", $result["user"]));
+check("the token holds the user", $auth->verify_token($result["token"])["email"] === "auth.test@example.com");
+check("login() with the right password -> token",
+    isset($auth->login(["email" => "auth.test@example.com", "password" => "Secret123"])["token"]));
+check("login() with a wrong password -> 401",
+    error_status(fn() => $auth->login(["email" => "auth.test@example.com", "password" => "Wrong1234"])) === 401);
+check("login() with an unknown email -> 401",
+    error_status(fn() => $auth->login(["email" => "nobody@example.com", "password" => "Secret123"])) === 401);
+check("login() without a password -> 400", error_status(fn() => $auth->login(["email" => "auth.test@example.com"])) === 400);
+$error_log = file_get_contents(sys_get_temp_dir() . "/error.log");
+check("a failed login is in error.log with the email, never the password",
+    str_contains($error_log, "Failed login: email=auth.test@example.com") && !str_contains($error_log, "Wrong1234"));
+$expired = JWT::encode(["exp" => time() - 10, "user" => ["id" => 1]], Config::JWT_SECRET(), "HS256");
+check("an expired token -> 401", error_status(fn() => $auth->verify_token($expired)) === 401);
+$forged = JWT::encode(["exp" => time() + 60, "user" => ["id" => 1, "role" => "admin"]], str_repeat("wrong-secret", 4), "HS256");
+check("a token signed with another secret -> 401", error_status(fn() => $auth->verify_token($forged)) === 401);
+check("a broken token -> 401", error_status(fn() => $auth->verify_token("abc.def.ghi")) === 401);
+$users = new UserService();
+$id = $result["user"]["id"];
+check("update_profile() can't change the role",
+    $users->update_profile($id, ["phone" => "+387 61 000 000", "role" => "admin"])["role"] === "user");
+check("AuthService::update_profile() returns a new token with the new name",
+    $auth->verify_token($auth->update_profile($id, ["first_name" => "Ćamil"])["token"])["first_name"] === "Ćamil");
+check("change_password() with a wrong current password -> 400",
+    error_status(fn() => $users->change_password($id, ["current_password" => "Nope12345", "new_password" => "NewSecret1"])) === 400);
+check("change_password() with a too short new password -> 400",
+    error_status(fn() => $users->change_password($id, ["current_password" => "Secret123", "new_password" => "short"])) === 400);
+$users->change_password($id, ["current_password" => "Secret123", "new_password" => "NewSecret1"]);
+check("after change_password() the new password logs in",
+    isset($auth->login(["email" => "auth.test@example.com", "password" => "NewSecret1"])["token"]));
+$users->delete($id);
 
 echo "Sample data\n";
 check("still 6 users, 5 cities, 8 apartments, 16 images, 6 inquiries, 3 favorites",

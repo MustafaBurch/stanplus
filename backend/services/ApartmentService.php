@@ -20,6 +20,12 @@ class ApartmentService extends BaseService
         $this->nominatim = $nominatim;
     }
 
+    // A new apartment remembers which admin saved it ($user from the token)
+    public function add_for_user($data, $user)
+    {
+        return $this->add($data, ["created_by" => $user["id"]]);
+    }
+
     // GET /geocode: the location of an address, e.g. to check it in the admin form before saving.
     // 400 for a missing address or city, 404 if Nominatim finds nothing, 503 if it is down.
     public function find_location($address, $city_id)

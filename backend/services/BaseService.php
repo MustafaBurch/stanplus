@@ -34,10 +34,11 @@ class BaseService
         return $entity;
     }
 
-    // Returns the saved entity read again, so it includes joined fields (e.g. city_name)
-    public function add($data)
+    // Returns the saved entity read again, so it includes joined fields (e.g. city_name).
+    // $server_fields are set by the server, never by the client: e.g. ["user_id" => 3] from the token.
+    public function add($data, $server_fields = [])
     {
-        $data = $this->clean($data, $this->create_fields);
+        $data = array_merge($this->clean($data, $this->create_fields), $server_fields);
         $this->validate($data);
         $saved = $this->dao->add($this->before_save($data));
         return $this->get_by_id($saved["id"]);
@@ -66,6 +67,15 @@ class BaseService
     {
         $this->get_by_id($id);   // 404 if it doesn't exist
         $this->dao->delete($id);
+    }
+
+    // A user may only see and change their own rows (inquiries, favorites); an admin may see all.
+    // $user is the logged-in user from the token: ["id" => 3, "role" => "user", ...]
+    protected function check_owner($entity, $user)
+    {
+        if ($user["role"] !== "admin" && $entity["user_id"] !== $user["id"]) {
+            throw new ForbiddenException("This " . strtolower($this->entity_name) . " belongs to another user.");
+        }
     }
 
     // Keeps only the allowed fields (never trust the client), trims text

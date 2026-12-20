@@ -1,5 +1,5 @@
 <!-- Apartments list with filters -->
-<div class="page-header">
+<div class="page-header photo-header header-apartments">
   <div class="container">
     <h1>Our apartments</h1>
     <p>All apartments are built and sold by StanPlus d.o.o.</p>
@@ -7,18 +7,14 @@
 </div>
 
 <div class="container">
-  <!-- Filters (not connected yet – filtering will work once the backend is added) -->
-  <form class="filter-bar mb-4" onsubmit="return false">
+  <!-- Filters: js/pages/apartments-page.js sends the filled ones to GET /apartments -->
+  <form id="filterForm" class="filter-bar mb-4">
     <div class="row g-3 align-items-end">
       <div class="col-sm-6 col-lg-3">
         <label for="filterCity" class="form-label small fw-semibold">City</label>
         <select id="filterCity" class="form-select">
           <option value="">All cities</option>
-          <option>Sarajevo</option>
-          <option>Mostar</option>
-          <option>Tuzla</option>
-          <option>Banja Luka</option>
-          <option>Zenica</option>
+          <!-- the cities are added from GET /cities -->
         </select>
       </div>
       <div class="col-6 col-lg-2">
@@ -36,7 +32,7 @@
           <option value="1">1</option>
           <option value="2">2</option>
           <option value="3">3</option>
-          <option value="4">4+</option>
+          <option value="4">4</option>
         </select>
       </div>
       <div class="col-6 col-lg-3">
@@ -56,176 +52,15 @@
   </form>
 
   <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-    <span class="text-muted">Showing <strong>8</strong> apartments</span>
-    <select class="form-select form-select-sm w-auto" aria-label="Sort apartments">
-      <option>Newest first</option>
-      <option>Price: low to high</option>
-      <option>Price: high to low</option>
-      <option>Area: largest first</option>
+    <span class="text-muted">Showing <strong id="resultCount">…</strong> <span id="resultWord">apartments</span></span>
+    <select id="sortSelect" class="form-select form-select-sm w-auto" aria-label="Sort apartments">
+      <option value="newest">Newest first</option>
+      <option value="price_asc">Price: low to high</option>
+      <option value="price_desc">Price: high to low</option>
+      <option value="area_desc">Area: largest first</option>
     </select>
   </div>
 
-  <!-- Apartment cards -->
-  <div class="row g-4">
-    <div class="col-sm-6 col-lg-4">
-      <div class="card apartment-card h-100">
-        <div class="card-img-wrap">
-          <a href="#apartment"><div class="img-placeholder"><i class="bi bi-building"></i></div></a>
-          <span class="badge badge-available status-tag">Available</span>
-          <span class="price-tag">189.000 KM</span>
-        </div>
-        <div class="card-body">
-          <h5 class="card-title"><a href="#apartment">2-room apartment, Grbavica</a></h5>
-          <p class="text-muted small mb-3"><i class="bi bi-geo-alt"></i> Zagrebačka 12, Sarajevo</p>
-          <div class="apartment-specs">
-            <span><i class="bi bi-arrows-fullscreen"></i> 62 m²</span>
-            <span><i class="bi bi-door-open"></i> 2 rooms</span>
-            <span><i class="bi bi-layers"></i> Floor 3</span>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <div class="col-sm-6 col-lg-4">
-      <div class="card apartment-card h-100">
-        <div class="card-img-wrap">
-          <a href="#apartment"><div class="img-placeholder ph-2"><i class="bi bi-building"></i></div></a>
-          <span class="badge badge-available status-tag">Available</span>
-          <span class="price-tag">298.000 KM</span>
-        </div>
-        <div class="card-body">
-          <h5 class="card-title"><a href="#apartment">3-room apartment, Marijin Dvor</a></h5>
-          <p class="text-muted small mb-3"><i class="bi bi-geo-alt"></i> Kolodvorska 8, Sarajevo</p>
-          <div class="apartment-specs">
-            <span><i class="bi bi-arrows-fullscreen"></i> 84 m²</span>
-            <span><i class="bi bi-door-open"></i> 3 rooms</span>
-            <span><i class="bi bi-layers"></i> Floor 5</span>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <div class="col-sm-6 col-lg-4">
-      <div class="card apartment-card h-100">
-        <div class="card-img-wrap">
-          <a href="#apartment"><div class="img-placeholder ph-3"><i class="bi bi-building"></i></div></a>
-          <span class="badge badge-available status-tag">Available</span>
-          <span class="price-tag">215.000 KM</span>
-        </div>
-        <div class="card-body">
-          <h5 class="card-title"><a href="#apartment">3-room apartment with river view</a></h5>
-          <p class="text-muted small mb-3"><i class="bi bi-geo-alt"></i> Bulevar 20, Mostar</p>
-          <div class="apartment-specs">
-            <span><i class="bi bi-arrows-fullscreen"></i> 71 m²</span>
-            <span><i class="bi bi-door-open"></i> 3 rooms</span>
-            <span><i class="bi bi-layers"></i> Floor 4</span>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <div class="col-sm-6 col-lg-4">
-      <div class="card apartment-card h-100">
-        <div class="card-img-wrap">
-          <a href="#apartment"><div class="img-placeholder ph-4"><i class="bi bi-building"></i></div></a>
-          <span class="badge badge-available status-tag">Available</span>
-          <span class="price-tag">279.000 KM</span>
-        </div>
-        <div class="card-body">
-          <h5 class="card-title"><a href="#apartment">4-room family apartment</a></h5>
-          <p class="text-muted small mb-3"><i class="bi bi-geo-alt"></i> Kralja Petra I 70, Banja Luka</p>
-          <div class="apartment-specs">
-            <span><i class="bi bi-arrows-fullscreen"></i> 105 m²</span>
-            <span><i class="bi bi-door-open"></i> 4 rooms</span>
-            <span><i class="bi bi-layers"></i> Floor 6</span>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <div class="col-sm-6 col-lg-4">
-      <div class="card apartment-card h-100">
-        <div class="card-img-wrap">
-          <a href="#apartment"><div class="img-placeholder ph-2"><i class="bi bi-building"></i></div></a>
-          <span class="badge badge-available status-tag">Available</span>
-          <span class="price-tag">142.000 KM</span>
-        </div>
-        <div class="card-body">
-          <h5 class="card-title"><a href="#apartment">2-room apartment, city centre</a></h5>
-          <p class="text-muted small mb-3"><i class="bi bi-geo-alt"></i> Maršala Tita 31, Tuzla</p>
-          <div class="apartment-specs">
-            <span><i class="bi bi-arrows-fullscreen"></i> 58 m²</span>
-            <span><i class="bi bi-door-open"></i> 2 rooms</span>
-            <span><i class="bi bi-layers"></i> Floor 1</span>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <div class="col-sm-6 col-lg-4">
-      <div class="card apartment-card h-100">
-        <div class="card-img-wrap">
-          <a href="#apartment"><div class="img-placeholder"><i class="bi bi-building"></i></div></a>
-          <span class="badge badge-reserved status-tag">Reserved</span>
-          <span class="price-tag">125.000 KM</span>
-        </div>
-        <div class="card-body">
-          <h5 class="card-title"><a href="#apartment">Studio apartment, Centar</a></h5>
-          <p class="text-muted small mb-3"><i class="bi bi-geo-alt"></i> Titova 45, Sarajevo</p>
-          <div class="apartment-specs">
-            <span><i class="bi bi-arrows-fullscreen"></i> 34 m²</span>
-            <span><i class="bi bi-door-open"></i> 1 room</span>
-            <span><i class="bi bi-layers"></i> Floor 2</span>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <div class="col-sm-6 col-lg-4">
-      <div class="card apartment-card h-100">
-        <div class="card-img-wrap">
-          <a href="#apartment"><div class="img-placeholder ph-4"><i class="bi bi-building"></i></div></a>
-          <span class="badge badge-reserved status-tag">Reserved</span>
-          <span class="price-tag">239.000 KM</span>
-        </div>
-        <div class="card-body">
-          <h5 class="card-title"><a href="#apartment">3-room apartment, Ilidža</a></h5>
-          <p class="text-muted small mb-3"><i class="bi bi-geo-alt"></i> Rustempašina 5, Sarajevo</p>
-          <div class="apartment-specs">
-            <span><i class="bi bi-arrows-fullscreen"></i> 78 m²</span>
-            <span><i class="bi bi-door-open"></i> 3 rooms</span>
-            <span><i class="bi bi-layers"></i> Floor 1</span>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <div class="col-sm-6 col-lg-4">
-      <div class="card apartment-card h-100">
-        <div class="card-img-wrap">
-          <a href="#apartment"><div class="img-placeholder ph-3"><i class="bi bi-building"></i></div></a>
-          <span class="badge badge-sold status-tag">Sold</span>
-          <span class="price-tag">89.000 KM</span>
-        </div>
-        <div class="card-body">
-          <h5 class="card-title"><a href="#apartment">1-room apartment, Zenica</a></h5>
-          <p class="text-muted small mb-3"><i class="bi bi-geo-alt"></i> Masarykova 15, Zenica</p>
-          <div class="apartment-specs">
-            <span><i class="bi bi-arrows-fullscreen"></i> 41 m²</span>
-            <span><i class="bi bi-door-open"></i> 1 room</span>
-            <span><i class="bi bi-layers"></i> Floor 2</span>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- Pagination (static for now) -->
-  <nav class="mt-5" aria-label="Apartment pages">
-    <ul class="pagination justify-content-center">
-      <li class="page-item disabled"><span class="page-link">Previous</span></li>
-      <li class="page-item active"><span class="page-link">1</span></li>
-      <li class="page-item disabled"><span class="page-link">Next</span></li>
-    </ul>
-  </nav>
+  <!-- Apartment cards, filled by js/pages/apartments-page.js -->
+  <div id="apartmentList" class="row g-4"></div>
 </div>

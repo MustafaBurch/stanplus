@@ -27,6 +27,24 @@ class ValidationException extends HttpException
     }
 }
 
+// 401: no token, or the token is broken or expired (AuthMiddleware), or a wrong password at login
+class UnauthorizedException extends HttpException
+{
+    public function __construct($message)
+    {
+        parent::__construct($message, 401);
+    }
+}
+
+// 403: logged in, but not allowed: the wrong role (RoleMiddleware) or another user's data
+class ForbiddenException extends HttpException
+{
+    public function __construct($message)
+    {
+        parent::__construct($message, 403);
+    }
+}
+
 // 404: the requested entity does not exist
 class NotFoundException extends HttpException
 {
