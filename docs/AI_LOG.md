@@ -240,3 +240,48 @@
    **How I noticed:** The services test ended with the fatal error instead of "All checks passed.".
    **How I fixed it:** `test_services.php` now requires `vendor/autoload.php`, like `index.php`,
    and the leftover user was deleted.
+
+### Changes after the plan (still Milestone 4)
+
+Prompts:
+
+4. "kada sam loginan meni idalje postoji opcija na #home Create an account … da li je to moguce
+   uraditi" ("when I'm logged in, #home still shows Create an account – can that be changed?") –
+   the "Create an account" box on the home page and the button on the contact page got the
+   `guest-only` class, and the router now runs `updateNav()` after the view is in the page (before,
+   it ran too early to reach anything inside a view).
+5. "da li bi se stranica mogla malo uljepsati?" ("could the site look a bit nicer?") and "nemam
+   slike, uzmi sa unsplasha i kreni" ("I have no photos, take them from Unsplash and go") – the AI
+   found that the 16 sample photos named in `stanplus.sql` had never existed, so every apartment
+   showed the same placeholder. It added Unsplash photos under those names, a building photo
+   behind the home hero and the login/register forms, a small zoom on card photos and a short
+   fade-in of every new view (credits in README, "Photos").
+
+6. "ti si mi samo dodao slike na home and apartments … About us stranicu nisi dirao ni contact …
+   daj mi neku ideju da malo ubijem monotonost" ("you only changed home and apartments, About and
+   Contact still have just two colours – give me an idea") – the AI proposed three options
+   (A: only header photos, B: photos plus new elements, C: a new colour palette) and recommended B.
+7. "hocu B" ("I want B") – every public and user page got its own photo in the header (admin
+   pages stay plain); About got a photo, a sand-coloured band, a history timeline and coloured
+   initials for the management (no stock photos of strangers under made-up names); Contact got a
+   Leaflet map with all five offices (fixed coordinates in `js/pages/contact-page.js`, looked up
+   once with the app's `/geocode`); a warm sand colour was added for some sections.
+
+All of these were checked with new steps in the Playwright script (first failing, then passing)
+and the whole script was run again.
+
+7. **What was wrong:** The first photo background of the login and register pages stopped above
+   the footer: a light strip stayed between them (the footer's `mt-5` margin), and with
+   `min-height: 75vh` a second strip appeared on a tall 1920×1200 screen, because the page area
+   grew taller than the background.
+   **How I noticed:** In the screenshots after the change (1280×800 and 1920×1200).
+   **How I fixed it:** `.auth-page` now has `margin-bottom: -3rem` (it covers the footer's margin)
+   and `min-height: calc(100vh - 3.5rem)` (it fills the whole screen below the navbar).
+
+8. **What was wrong:** The office map on the Contact page first showed half of the Balkans, with
+   Bosnia and Herzegovina small in the middle; after zooming in, the Banja Luka marker was cut off
+   at the top edge. `fitBounds()` only makes the five points fit, but a marker's pin is drawn
+   above its point.
+   **How I noticed:** In the screenshots of the Contact page.
+   **How I fixed it:** The map is taller (460 px) and `fitBounds()` gets more padding at the top
+   (`paddingTopLeft: [20, 50]`), so all five pins are fully visible.

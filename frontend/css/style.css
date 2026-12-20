@@ -7,6 +7,10 @@
   --gold: #c9a227;
   --gold-dark: #b08c1c;
   --bg: #f4f6f9;
+  /* Accent colours that break the navy/grey: a warm sand background and two avatar colours */
+  --sand: #f7f1e3;
+  --teal: #2f7d7a;
+  --terracotta: #b85c38;
 
   /* Make Bootstrap's "primary" colour the company navy */
   --bs-primary: #1f3a5f;
@@ -90,17 +94,18 @@ body {
 .page-header p { color: rgba(255, 255, 255, .75); margin: .25rem 0 0; }
 
 /* ===== Home hero ===== */
+/* Photo of a residential building under a navy layer: dark on the left (text stays readable), lighter on the right */
 .hero {
   background:
-    linear-gradient(rgba(22, 43, 71, .85), rgba(22, 43, 71, .85)),
-    repeating-linear-gradient(90deg, #2c4c75 0 40px, #27446a 40px 80px);
+    linear-gradient(90deg, rgba(22, 43, 71, .95) 0%, rgba(22, 43, 71, .8) 50%, rgba(22, 43, 71, .45) 100%),
+    url("../assets/img/hero.jpg") center / cover;
   color: #fff;
-  padding: 6rem 0;
+  padding: 7rem 0;
 }
 .hero h1 { font-weight: 800; font-size: 3rem; }
 .hero .lead { color: rgba(255, 255, 255, .8); }
 
-/* ===== Image placeholders (until real photos are added) ===== */
+/* ===== Image placeholders (shown when an apartment has no photo or the file is missing) ===== */
 .img-placeholder {
   display: flex;
   align-items: center;
@@ -128,7 +133,10 @@ body {
   transform: translateY(-4px);
   box-shadow: 0 8px 24px rgba(0, 0, 0, .12);
 }
-.apartment-card .card-img-wrap { position: relative; }
+.apartment-card .card-img-wrap {
+  position: relative;
+  overflow: hidden;          /* the zoomed photo (below) stays inside the card */
+}
 .apartment-card .price-tag {
   position: absolute;
   left: .75rem;
@@ -301,6 +309,30 @@ body {
   object-fit: cover;
 }
 
+/* On hover the card's photo zooms in a little */
+.apartment-card .card-photo { transition: transform .4s; }
+.apartment-card:hover .card-photo { transform: scale(1.05); }
+
+/* Login and register: the form card lies on the same building photo as the home hero */
+.auth-page {
+  background:
+    linear-gradient(rgba(22, 43, 71, .8), rgba(22, 43, 71, .8)),
+    url("../assets/img/hero.jpg") center / cover;
+  min-height: calc(100vh - 3.5rem);   /* fills the screen below the navbar (about 3.5rem high) */
+  display: flex;
+  align-items: center;       /* the form card sits in the middle, top to bottom */
+}
+/* The last section of a page reaches down to the footer (covers the footer's mt-5 gap) */
+.reach-footer { margin-bottom: -3rem; }
+
+/* Every new view fades in. Only opacity changes, and only for .3s: a transform here would move
+   the view's modals (position: fixed) with it. */
+#app > * { animation: view-fade-in .3s ease-out; }
+@keyframes view-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
 /* Leaflet map on the apartment page (position + z-index keep the map's layers under the navbar) */
 .map-box {
   position: relative;
@@ -325,3 +357,106 @@ body {
   overflow: hidden;
 }
 .image-thumb .img-placeholder { font-size: 1.25rem; }
+
+/* ===== More variety: header photos, sand sections, About timeline and avatars, Contact map ===== */
+
+/* Inner pages with a photo in the header (admin pages keep the plain one). Each page class below
+   only sets which photo; the navy layer is darker on the left, where the title is. */
+.page-header.photo-header {
+  background:
+    linear-gradient(90deg, rgba(22, 43, 71, .95), rgba(22, 43, 71, .55)),
+    var(--header-photo) center / cover;
+  padding: 3.5rem 0;
+}
+.header-apartments { --header-photo: url("../assets/img/headers/apartments.jpg"); }
+.header-about { --header-photo: url("../assets/img/headers/about.jpg"); }
+.header-contact { --header-photo: url("../assets/img/headers/contact.jpg"); }
+.header-favorites { --header-photo: url("../assets/img/headers/favorites.jpg"); }
+.header-inquiries { --header-photo: url("../assets/img/headers/inquiries.jpg"); }
+.header-profile { --header-photo: url("../assets/img/headers/profile.jpg"); }
+
+/* Warm sand background for some sections, so the pages aren't only navy and grey */
+.bg-sand { background-color: var(--sand); }
+.bg-sand .card { background-color: #fff; }   /* cards stay white on the sand */
+
+/* About: the photo next to "Our story" */
+.story-photo {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  border-radius: .75rem;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, .12);
+}
+
+/* About: history timeline – a gold line in the middle, the steps alternate left and right */
+.timeline { position: relative; }
+.timeline::before {                  /* the vertical line */
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 3px;
+  background: var(--gold);
+  transform: translateX(-50%);
+}
+.timeline-item {                     /* odd steps: left half, text ends at the line */
+  position: relative;
+  width: 50%;
+  padding: 0 2.5rem 2rem 0;
+  text-align: right;
+}
+.timeline-item:nth-child(even) {     /* even steps: right half */
+  margin-left: 50%;
+  padding: 0 0 2rem 2.5rem;
+  text-align: left;
+}
+.timeline-item::after {              /* the dot on the line */
+  content: "";
+  position: absolute;
+  top: .3rem;
+  right: -.5rem;
+  width: 1rem;
+  height: 1rem;
+  border-radius: 50%;
+  background: #fff;
+  border: 3px solid var(--navy);
+}
+.timeline-item:nth-child(even)::after { right: auto; left: -.5rem; }
+.timeline-year { font-size: 1.25rem; font-weight: 800; color: var(--gold); }
+
+/* About: management initials in coloured circles (no stock photos of strangers under made-up names) */
+.avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 4.5rem;
+  height: 4.5rem;
+  margin: 0 auto 1rem;
+  border-radius: 50%;
+  color: #fff;
+  font-size: 1.35rem;
+  font-weight: 700;
+}
+.avatar-navy { background-color: var(--navy); }
+.avatar-gold { background-color: var(--gold); }
+.avatar-teal { background-color: var(--teal); }
+.avatar-terracotta { background-color: var(--terracotta); }
+
+/* Contact: the map with every office is taller than the apartment map, so all of BiH fits */
+.office-map { height: 460px; }
+
+@media (max-width: 767.98px) {
+  /* Phones: the timeline line moves to the left and every step is on its right */
+  .timeline::before { left: .5rem; }
+  .timeline-item,
+  .timeline-item:nth-child(even) {
+    width: 100%;
+    margin-left: 0;
+    padding: 0 0 1.5rem 2.25rem;
+    text-align: left;
+  }
+  .timeline-item::after,
+  .timeline-item:nth-child(even)::after { left: 0; right: auto; }
+  .office-map { height: 300px; }
+}

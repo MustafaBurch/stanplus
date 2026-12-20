@@ -138,7 +138,7 @@ frontend/
                  auth.js (the token), rest-client.js (the only place with $.ajax), app.js (router, guards, navbar)
   js/pages/      one script per page with init(), e.g. apartment-page.js, admin-users-page.js
   views/         HTML templates loaded by the router
-  assets/img/    static images
+  assets/img/    photos (see Photos): hero.jpg, about-story.jpg, headers/<page>.jpg, apartments/<apartment>-<n>.jpg
 database/        stanplus.sql (schema + sample data)
 docs/            ERD, AI log
 ```
@@ -192,6 +192,37 @@ php backend/dao/test_dao.php            # DAO layer: CRUD and delete rules
 php backend/services/test_services.php  # business rules, without HTTP (Nominatim is replaced by a fake)
 php backend/routes/test_routes.php      # every endpoint over HTTP, incl. 401/403 and ownership; needs the server from step 4
 ```
+
+## Photos
+
+The sample apartment photos (`frontend/assets/img/apartments/`), the building photo on the home page and the login/register pages (`hero.jpg`), the photo on the About page (`about-story.jpg`) and the photos in the page headers (`headers/`) are free photos from [Unsplash](https://unsplash.com), used under the [Unsplash License](https://unsplash.com/license). They only illustrate the sample apartments; they are not photos of real StanPlus buildings. Each apartment photo has the name `database/stanplus.sql` already stores, so the database didn't change. If an apartment photo is missing, the page shows a blue placeholder instead.
+
+| File | Original photo |
+|------|----------------|
+| `hero.jpg` | <https://images.unsplash.com/photo-1545324418-cc1a3fa10c00> |
+| `headers/apartments.jpg` | <https://images.unsplash.com/photo-1460317442991-0ec209397118> |
+| `headers/about.jpg` | <https://images.unsplash.com/photo-1600047509807-ba8f99d2cdde> |
+| `headers/contact.jpg` | <https://images.unsplash.com/photo-1574362848149-11496d93a7c7> |
+| `headers/favorites.jpg` | <https://images.unsplash.com/photo-1502672260266-1c1ef2d93688> |
+| `headers/inquiries.jpg` | <https://images.unsplash.com/photo-1536376072261-38c75010e6c9> |
+| `headers/profile.jpg` | <https://images.unsplash.com/photo-1600121848594-d8644e57abab> |
+| `about-story.jpg` | <https://images.unsplash.com/photo-1600585154526-990dced4db0d> |
+| `apartments/1-1.jpg` | <https://images.unsplash.com/photo-1493809842364-78817add7ffb> |
+| `apartments/1-2.jpg` | <https://images.unsplash.com/photo-1595526114035-0d45ed16cfbf> |
+| `apartments/2-1.jpg` | <https://images.unsplash.com/photo-1600607687939-ce8a6c25118c> |
+| `apartments/2-2.jpg` | <https://images.unsplash.com/photo-1507089947368-19c1da9775ae> |
+| `apartments/3-1.jpg` | <https://images.unsplash.com/photo-1522708323590-d24dbb6b0267> |
+| `apartments/3-2.jpg` | <https://images.unsplash.com/photo-1522771739844-6a9f6d5f14af> |
+| `apartments/4-1.jpg` | <https://images.unsplash.com/photo-1560448204-e02f11c3d0e2> |
+| `apartments/4-2.jpg` | <https://images.unsplash.com/photo-1631049307264-da0ec9d70304> |
+| `apartments/5-1.jpg` | <https://images.unsplash.com/photo-1554995207-c18c203602cb> |
+| `apartments/5-2.jpg` | <https://images.unsplash.com/photo-1484154218962-a197022b5858> |
+| `apartments/6-1.jpg` | <https://images.unsplash.com/photo-1540518614846-7eded433c457> |
+| `apartments/6-2.jpg` | <https://images.unsplash.com/photo-1600210492486-724fe5c67fb0> |
+| `apartments/7-1.jpg` | <https://images.unsplash.com/photo-1484101403633-562f891dc89a> |
+| `apartments/7-2.jpg` | <https://images.unsplash.com/photo-1513694203232-719a280e022f> |
+| `apartments/8-1.jpg` | <https://images.unsplash.com/photo-1567767292278-a4f21aa2d36e> |
+| `apartments/8-2.jpg` | <https://images.unsplash.com/photo-1505693416388-ac5ce068fe85> |
 
 ## Links
 

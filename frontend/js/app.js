@@ -7,11 +7,12 @@ const app = document.getElementById('app');   // <main> where views are shown
 const navMenu = document.getElementById('mainNav'); // collapsible part of the navbar
 
 // Route name -> page object. After the view's HTML is in place, the router calls page.init(params),
-// which loads the page's data. Pages without data (about, contact, 404, 403) are not listed.
+// which loads the page's data (or, on #contact, draws the office map). Pages without a script (about, 404, 403) are not listed.
 const PAGES = {
   'home': HomePage,
   'apartments': ApartmentsPage,
   'apartment': ApartmentPage,
+  'contact': ContactPage,
   'profile': ProfilePage,
   'favorites': FavoritesPage,
   'inquiries': InquiriesPage,
@@ -55,7 +56,6 @@ function checkAccess(route) {
 
 // Load the view file for the current route, put it into <main id="app"> and start its page script.
 async function loadView() {
-  updateNav();
   const route = getRoute();
   let view = checkAccess(route);
   if (view === null) return;
@@ -80,6 +80,7 @@ async function loadView() {
     document.querySelectorAll('.modal.show').forEach(modal => bootstrap.Modal.getInstance(modal).hide());
 
     app.innerHTML = await response.text();
+    updateNav();   // after the view is in place, so its own guest-only/user-only parts are toggled too
   } catch (error) {
     // fetch() itself fails when the page is not served over HTTP.
     app.innerHTML = '<div class="container py-5"><div class="alert alert-danger">' +
@@ -94,8 +95,9 @@ async function loadView() {
   window.scrollTo(0, 0); // start each new page at the top
 }
 
-// Show the navbar items that fit the logged-in user (the token says who it is):
-// guest-only = Login/Register, user-only = any logged-in user, admin-only = the Admin menu.
+// Show the parts of the navbar and of the current view that fit the logged-in user (the token says who it is):
+// guest-only = only without login (Login/Register, "Create an account"), user-only = any logged-in user,
+// admin-only = admins (the Admin menu).
 function updateNav() {
   const user = Auth.getUser();
   $('.guest-only').toggleClass('d-none', user !== null);
