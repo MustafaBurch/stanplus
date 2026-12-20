@@ -221,8 +221,11 @@ check("an answered inquiry can't be edited",
     error_status(fn() => $inquiries->update_for_user($inquiry["id"], ["message" => "Changed my question"], $amra)) === 400);
 check("reply() to a missing inquiry -> 404", error_status(fn() => $inquiries->reply(999999, ["admin_reply" => "x"])) === 404);
 check("a user can't delete another user's inquiry -> 403", error_status(fn() => $inquiries->delete_for_user($inquiry["id"], $kenan)) === 403);
-$inquiries->delete_for_user($inquiry["id"], $amra);
-check("delete_for_user() deletes the own inquiry", count($inquiries->get_all(3)) === 3);
+check("a user can't delete an answered inquiry -> 400", error_status(fn() => $inquiries->delete_for_user($inquiry["id"], $amra)) === 400);
+check("an admin can delete an answered inquiry", error_status(fn() => $inquiries->delete_for_user($inquiry["id"], $emir)) === null);
+$new_inquiry = $inquiries->add_for_user(["apartment_id" => 1, "message" => "Can I see it on Saturday?"], $amra);
+$inquiries->delete_for_user($new_inquiry["id"], $amra);
+check("delete_for_user() deletes the own new inquiry", count($inquiries->get_all(3)) === 3);
 
 echo "FavoriteService\n";
 $favorites = new FavoriteService();

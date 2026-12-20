@@ -258,7 +258,9 @@ check("PUT /inquiries/{id} after the reply -> 400",
 check("POST /inquiries about the sold apartment 7 -> 400",
     request("POST", "/backend/inquiries", ["user_id" => 3, "apartment_id" => 7, "message" => "Is it still for sale?"], $amra)["status"] === 400);
 check("GET /inquiries/999999 -> 404", request("GET", "/backend/inquiries/999999", null, $admin)["status"] === 404);
-check("DELETE /inquiries/{id} -> 200 Inquiry deleted.", request("DELETE", "/backend/inquiries/$id", null, $amra)["body"] === ["message" => "Inquiry deleted."]);
+check("DELETE /inquiries/{id} after the reply as the user -> 400", request("DELETE", "/backend/inquiries/$id", null, $amra)["status"] === 400);
+check("DELETE /inquiries/{id} as an admin -> 200 Inquiry deleted.", request("DELETE", "/backend/inquiries/$id", null, $admin)["body"] === ["message" => "Inquiry deleted."]);
+check("DELETE /inquiries/{id} documents its 400", isset($doc["paths"]["/inquiries/{id}"]["delete"]["responses"]["400"]));
 check("Swagger documents all inquiry endpoints",
     documented($doc, "GET", "/inquiries") && documented($doc, "POST", "/inquiries") && documented($doc, "GET", "/inquiries/{id}")
     && documented($doc, "PUT", "/inquiries/{id}") && documented($doc, "DELETE", "/inquiries/{id}") && documented($doc, "PUT", "/inquiries/{id}/reply"));

@@ -28,7 +28,7 @@ Flight::group('', function () {
     });
 
     Flight::route('DELETE /inquiries/@id:[0-9]+', function ($id) {
-        Flight::inquiry_service()->delete_for_user($id, Flight::get('user'));                       // 403 or 404
+        Flight::inquiry_service()->delete_for_user($id, Flight::get('user'));                       // 400 (already answered), 403 or 404
         Flight::json(['message' => 'Inquiry deleted.']);
     });
 }, [Flight::auth_middleware()]);

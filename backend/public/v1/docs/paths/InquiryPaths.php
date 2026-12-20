@@ -63,10 +63,11 @@ class InquiryPaths
         ])]
     public function putInquiryReply() {}
 
-    #[OA\Delete(path: '/inquiries/{id}', tags: ['inquiries'], security: [['bearerAuth' => []]], summary: 'Delete an inquiry (a user only their own)',
+    #[OA\Delete(path: '/inquiries/{id}', tags: ['inquiries'], security: [['bearerAuth' => []]], summary: 'Delete an inquiry (a user only their own, while it is new)',
         parameters: [new OA\Parameter(ref: '#/components/parameters/id')],
         responses: [
             new OA\Response(response: 200, description: 'Deleted', content: new OA\JsonContent(ref: '#/components/schemas/Message')),
+            new OA\Response(response: 400, ref: '#/components/responses/BadRequest'),
             new OA\Response(response: 404, ref: '#/components/responses/NotFound'),
             new OA\Response(response: 401, ref: '#/components/responses/Unauthorized'),
             new OA\Response(response: 403, ref: '#/components/responses/Forbidden'),
