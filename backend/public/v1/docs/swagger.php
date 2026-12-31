@@ -8,7 +8,10 @@ ini_set('display_errors', '0');   // a PHP warning must not break the JSON
 
 // The API's address, computed from this request (e.g. http://localhost:8000/backend),
 // so "Try it out" works on any host. #[OA\Server] in doc_setup.php uses it.
-$scheme = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? 'https' : 'http';
+// On the hosting platform a proxy handles HTTPS and tells PHP about it in the X-Forwarded-Proto header.
+$is_https = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
+    || ($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https';
+$scheme = $is_https ? 'https' : 'http';
 $path = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
 define('API_BASE_URL', $scheme . '://' . $_SERVER['HTTP_HOST'] . substr($path, 0, strpos($path, '/public/v1/docs')));
 
