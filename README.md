@@ -226,5 +226,5 @@ The sample apartment photos (`frontend/assets/img/apartments/`), the building ph
 
 ## Links
 
-- Swagger documentation: http://localhost:8000/backend/public/v1/docs/ (local; the public link is added with the deployment in Milestone 5)
-- Deployed application: _added in Milestone 5_
+- Swagger documentation: https://stanplus-production.up.railway.app/backend/public/v1/docs/ (local: http://localhost:8000/backend/public/v1/docs/)
+- Deployed application: https://stanplus-production.up.railway.app
