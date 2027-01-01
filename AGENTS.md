@@ -11,6 +11,7 @@ StanPlus is the single-page website of StanPlus d.o.o., one real estate company 
 - Frontend: plain HTML, CSS, JavaScript, jQuery 3.7.1 (AJAX, as in lecture 10), Bootstrap 5.3.3, Bootstrap Icons, Leaflet 1.9.4 with OpenStreetMap tiles; all from the jsDelivr CDN with pinned versions
 - API documentation: OpenAPI (swagger-php 6, PHP attributes) + Swagger UI (from the jsDelivr CDN, pinned version)
 - External API: OpenStreetMap Nominatim (geocoding apartment addresses)
+- Hosting: Railway, a Docker image built from `Dockerfile` (PHP 8.2, the same `backend/server.php` router) and a MySQL database; live at https://stanplus-production.up.railway.app
 
 ## Architecture rules
 
@@ -34,10 +35,12 @@ StanPlus is the single-page website of StanPlus d.o.o., one real estate company 
 14. Ownership rules live in services. The route passes the current user, `Flight::get('user')` (the token's `{id, email, first_name, last_name, role}`), as an argument to a `*_for_user` method (`InquiryService::get_by_id_for_user($id, $user)`); a service never calls `Flight::get` itself. `BaseService::check_owner()` lets an admin through and answers 403 for another user's row.
 15. Logging only through `Logger::info()` / `Logger::error()` (`backend/utils/Logger.php`, files in `backend/logs/`). Request lines come from `RequestLogMiddleware`, 401/403/500 lines from the error handler in `index.php`; logins, registrations, failed logins and Nominatim results are logged by their services. Never log a password or a token. The token lifetime is `AuthService::TOKEN_LIFETIME` (24 h), a constant, not a config setting.
 16. Frontend pages: each route with data has a page object in `frontend/js/pages/<route>-page.js` with `init(params)`; it is listed in the `PAGES` map in `app.js` and loaded in `index.html` before `app.js`. Every value from the API reaches the page through `Utils.escape()` or jQuery `.text()`/`.val()`, never as raw HTML. Event handlers are bound to elements inside the view (the view is replaced on every navigation), never to `document` or `#app`, so they don't pile up. Modals have no `fade` class, so `hide()` works at once and the router can close an open modal before it replaces the view. The role classes `guest-only`, `user-only` and `admin-only` work in the navbar and inside views (the home page's "Create an account" box is `guest-only`); `updateNav()` toggles them after each view is loaded. The router's guards and these classes are only for comfort: the backend decides with 401/403.
+17. Deployment: `Dockerfile` copies `config.example.php` to `config.php`, so on the server every setting comes from an environment variable. A new setting must be read with `get_env()` in the template, and listed in the README's "Deployment" table if the server needs it. `database/import.php` runs before every start and must never touch a database that already has tables (`stanplus.sql` starts with `DROP TABLE`); a schema change therefore does not reach the live database by itself. PHP is behind an HTTPS proxy: check `X-Forwarded-Proto`, not only `$_SERVER['HTTPS']`.
 
 ## Folder structure
 
 ```
+Dockerfile          image for Railway; .dockerignore keeps config.php, logs and vendor out of it
 backend/index.php   front controller: services, routes, error handlers
 backend/server.php  router for php -S (.htaccess does the same under Apache)
 backend/config      config.example.php, config.php (ignored)
@@ -55,7 +58,7 @@ frontend/js         constants.js, utils.js, auth.js, rest-client.js, app.js (rou
 frontend/js/pages   <route>-page.js, one page object per view with data
 frontend/css        style.css
 frontend/assets/img hero.jpg, about-story.jpg, headers/<page>.jpg, apartments/<apartment>-<n>.jpg (Unsplash photos; apartment photos named as in stanplus.sql; credits in README)
-database            stanplus.sql (schema + sample data)
+database            stanplus.sql (schema + sample data), import.php (CLI only, imports it into an empty database)
 docs                ERD.md, AI_LOG.md
 ```
 
