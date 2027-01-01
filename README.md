@@ -4,7 +4,7 @@ StanPlus is the website of **StanPlus d.o.o.**, a real estate company that build
 
 Project for IT 2001 – Web Programming, International Burch University.
 
-> Status: **Milestone 4** – login and registration with JWT, authentication and role middleware on every protected route, request and error logging, and a frontend that is fully connected to the API (no static data left). Deployment follows in Milestone 5.
+> Status: **Milestone 5** – the application is deployed on Railway: https://stanplus-production.up.railway.app (see [Deployment](#deployment)).
 
 ## Technology stack
 
@@ -13,6 +13,7 @@ Project for IT 2001 – Web Programming, International Burch University.
 - **Database:** MySQL / MariaDB
 - **Auth:** JWT (firebase/php-jwt, HS256), passwords hashed with `password_hash()`
 - **API docs:** OpenAPI (swagger-php 6 attributes) + Swagger UI
+- **Hosting:** Railway, with a Docker image (`Dockerfile`)
 
 ## Entities and relationships
 
@@ -119,6 +120,8 @@ Some business rules: a city that still has apartments can't be deleted; the last
 ## Folder structure
 
 ```
+Dockerfile       image for the hosting platform (see Deployment)
+.dockerignore    files that never go into the image (config.php, logs, vendor, .git)
 backend/
   index.php      front controller: registers the services and routes, JSON error handling
   server.php     router for PHP's built-in server (.htaccess does the same under Apache)
@@ -139,7 +142,7 @@ frontend/
   js/pages/      one script per page with init(), e.g. apartment-page.js, admin-users-page.js
   views/         HTML templates loaded by the router
   assets/img/    photos (see Photos): hero.jpg, about-story.jpg, headers/<page>.jpg, apartments/<apartment>-<n>.jpg
-database/        stanplus.sql (schema + sample data)
+database/        stanplus.sql (schema + sample data), import.php (imports it into an empty database)
 docs/            ERD, AI log
 ```
 
@@ -192,6 +195,29 @@ php backend/dao/test_dao.php            # DAO layer: CRUD and delete rules
 php backend/services/test_services.php  # business rules, without HTTP (Nominatim is replaced by a fake)
 php backend/routes/test_routes.php      # every endpoint over HTTP, incl. 401/403 and ownership; needs the server from step 4
 ```
+
+## Deployment
+
+The application runs on [Railway](https://railway.app) as one Docker container plus a MySQL database. As in local development, one PHP server with `backend/server.php` serves the frontend, the API and Swagger, so they share one address.
+
+**The image** (`Dockerfile`): PHP 8.2 with `pdo_mysql`, the Composer libraries from `composer.lock`, the project's files, and `config.example.php` copied to `config.php`. The template reads every value from environment variables, so there is no secret in the image or in the repository.
+
+**Environment variables**, set in the hosting platform:
+
+| Variable | Value |
+|---|---|
+| `JWT_SECRET` | a long random string, at least 32 characters; without it the container refuses to start |
+| `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD` | the connection to the MySQL database |
+| `NOMINATIM_USER_AGENT` | your own contact, as in the local configuration |
+| `PORT` | the port the server listens on (8000 if it is not set) |
+
+**Every start of the container:**
+
+1. checks that `JWT_SECRET` is set;
+2. runs `database/import.php`, which imports `stanplus.sql` only if the database has no tables, so a new deployment never overwrites existing data;
+3. starts the PHP server with 4 workers (`PHP_CLI_SERVER_WORKERS`), so one slow request doesn't block the others.
+
+HTTPS ends at the platform's proxy, which tells PHP about it in the `X-Forwarded-Proto` header; `swagger.php` uses it, so "Try it out" calls the `https://` address. `info.log` and `error.log` are written inside the container.
 
 ## Photos
 

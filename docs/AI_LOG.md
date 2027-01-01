@@ -285,3 +285,27 @@ and the whole script was run again.
    **How I noticed:** In the screenshots of the Contact page.
    **How I fixed it:** The map is taller (460 px) and `fitBounds()` gets more padding at the top
    (`paddingTopLeft: [20, 50]`), so all five pins are fully visible.
+
+## Milestone 5 – Deployment
+
+> Draft written by Claude Code from the code and the git history – to be completed and confirmed by me before submission.
+
+### Tools used
+
+- **Claude Code** – wrote the Railway deployment (commits `0318995` and `e41ea99`): the
+  `Dockerfile` and `.dockerignore`, `database/import.php` (imports `stanplus.sql` only into an
+  empty database), the HTTPS address in Swagger behind the platform's proxy, and the public
+  links in README.md.
+- **Claude Code (VS Code)** – afterwards checked that the live site, Swagger and the public API
+  routes answer, and that protected routes answer 401 without a token; added the "Deployment"
+  section to README.md and the deployment rule to AGENTS.md.
+
+### Most important prompts
+
+1. _TODO (me): the prompts from the deployment session; they are not saved on this computer._
+2. "da, ažuriraj main i napravi granu milestone5" ("yes, update main and create the milestone5
+   branch") – also approved the update of README.md, AGENTS.md and this log.
+
+### Cases where the AI was wrong or produced poor code
+
+_TODO (me): cases from the deployment session, if there were any._
